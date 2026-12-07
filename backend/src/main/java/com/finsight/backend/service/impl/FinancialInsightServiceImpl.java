@@ -27,6 +27,11 @@ import com.finsight.backend.service.FinancialInsightService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Builds the financial health overview and priority insights shown on the Dashboard and the
+ * Financial Report. The score starts at 50 and is adjusted by the savings rate and the share of
+ * income spent, then clamped to 0-100.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -51,6 +56,10 @@ public class FinancialInsightServiceImpl
     private static final BigDecimal MODERATE_SAVINGS_RATE =
             BigDecimal.valueOf(20);
 
+    /**
+     * Calculates the totals, savings rate, health score and status, then builds the summary,
+     * explanations and priority insights for the logged-in user.
+     */
     @Override
     public FinancialInsightResponse generateInsights() {
 
@@ -375,6 +384,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Keeps only transactions that belong to the profile and have an amount.
+     */
     private List<Transaction> filterTransactions(
             List<Transaction> transactions,
             FinancialProfile financialProfile) {
@@ -427,6 +439,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Adds up total income, total expenses and savings.
+     */
     private FinancialMetrics calculateMetrics(
             List<Transaction> transactions) {
 
@@ -495,6 +510,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Savings as a percentage of income, or zero when there is no income.
+     */
     private BigDecimal calculateSavingsRate(
             BigDecimal income,
             BigDecimal savings) {
@@ -532,6 +550,11 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Score from 0 to 100. It starts at 50, adds 30 for a savings rate of 50% or more or 15 for
+     * 20% or more, adds 15 when spending is at most 50% of income (5 up to 80%) and subtracts 15
+     * above 80%.
+     */
     private int calculateFinancialHealthScore(
             FinancialMetrics metrics,
             BigDecimal savingsRate) {
@@ -599,6 +622,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Maps the score to a status: 80 and above EXCELLENT, 65 GOOD, 50 FAIR, below 50
+     * NEEDS_ATTENTION.
+     */
     private String determineHealthStatus(
             int score) {
 
@@ -641,6 +668,10 @@ public class FinancialInsightServiceImpl
         return label.toString();
     }
 
+    /**
+     * Writes the plain-language summary sentence with the status, score, income, expenses, savings
+     * and savings rate.
+     */
     private String buildOverallSummary(
             FinancialMetrics metrics,
             BigDecimal savingsRate,
@@ -680,6 +711,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Adds up expenses per category.
+     */
     private List<CategorySpending> calculateCategorySpending(
             List<Transaction> transactions,
             BigDecimal totalExpense) {
@@ -793,6 +827,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Returns the largest single expense.
+     */
     private Transaction findLargestExpense(
             List<Transaction> transactions) {
 
@@ -825,6 +862,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Groups expense transactions by merchant name.
+     */
     private Map<String, List<Transaction>> groupByMerchant(
             List<Transaction> transactions) {
 
@@ -871,6 +911,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Counts merchants that have at least three payments, are known subscription services and show
+     * a monthly pattern.
+     */
     private int countLikelySubscriptions(
             Map<String, List<Transaction>> merchantGroups) {
 
@@ -922,6 +966,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Estimates the total monthly cost of the likely subscriptions.
+     */
     private BigDecimal calculateMonthlySubscriptionCost(
             Map<String, List<Transaction>> merchantGroups) {
 
@@ -978,6 +1025,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * True when the merchant name matches a well-known subscription service such as Netflix or
+     * Spotify.
+     */
     private boolean isKnownSubscriptionMerchant(
             String merchant) {
 
@@ -1017,6 +1068,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * True when a merchant has at least three payments and the average gap between them is between
+     * 25 and 35 days.
+     */
     private boolean hasMonthlyPattern(
             List<Transaction> transactions) {
 
@@ -1090,6 +1145,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Average amount of a list of transactions.
+     */
     private BigDecimal calculateAverageAmount(
             List<Transaction> transactions) {
 
@@ -1147,6 +1205,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Creates one insight item with a type, priority, title, message and related amount, category
+     * or merchant.
+     */
     private FinancialInsightResponse.Insight createInsight(
             String type,
             String priority,
@@ -1187,6 +1249,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Upper-cases a description and removes long numbers and symbols so the same merchant groups
+     * together.
+     */
     private String normalizeMerchant(
             String description) {
 
@@ -1229,6 +1295,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Removes repeated strings while keeping their order.
+     */
     private List<String> removeDuplicates(
             List<String> values) {
 
@@ -1251,6 +1320,9 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Rounds an amount to two decimal places.
+     */
     private BigDecimal scale(
             BigDecimal value) {
 
@@ -1268,6 +1340,9 @@ public class FinancialInsightServiceImpl
         );
     }
 
+    /**
+     * Like scale, but accepts null.
+     */
     private BigDecimal scaleNullable(
             BigDecimal value) {
 
@@ -1278,6 +1353,9 @@ public class FinancialInsightServiceImpl
         return scale(value);
     }
 
+    /**
+     * Formats an amount with the RM prefix.
+     */
     private String formatCurrency(
             BigDecimal value) {
 
@@ -1294,6 +1372,9 @@ public class FinancialInsightServiceImpl
                     .toPlainString();
     }
 
+    /**
+     * Formats an amount as text with two decimals.
+     */
     private String formatAmount(
             BigDecimal value) {
 
@@ -1309,6 +1390,9 @@ public class FinancialInsightServiceImpl
                 .toPlainString();
     }
 
+    /**
+     * Returns the description, or a fallback when it is missing.
+     */
     private String safeDescription(
             Transaction transaction) {
 
@@ -1330,6 +1414,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
 
         Authentication authentication =
@@ -1367,6 +1455,10 @@ public class FinancialInsightServiceImpl
      * ============================================================
      */
 
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(
             User user) {
 

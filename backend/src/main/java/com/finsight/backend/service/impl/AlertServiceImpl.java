@@ -37,6 +37,10 @@ import com.finsight.backend.service.UnusualSpendingDetectionService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Creates and manages alerts. It calls the AI alert agent, saves the alerts against the upload's
+ * analysis, and supports marking them as read.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -55,6 +59,10 @@ public class AlertServiceImpl implements AlertService {
     private final UnusualSpendingDetectionService unusualSpendingDetectionService;
     private final AiAlertClient aiAlertClient;
 
+    /**
+     * Calls the AI alert agent, replaces the old alerts of the upload with the new ones and
+     * returns them.
+     */
     @Override
     public AlertResponse generateAlerts(Long uploadHistoryId) {
         Objects.requireNonNull(
@@ -195,6 +203,9 @@ public class AlertServiceImpl implements AlertService {
         return response;
     }
 
+    /**
+     * Returns the saved alerts of an upload.
+     */
     @Override
     @Transactional(readOnly = true)
     public AlertResponse getAlerts(Long uploadHistoryId) {
@@ -245,6 +256,9 @@ public class AlertServiceImpl implements AlertService {
         );
     }
 
+    /**
+     * Marks every alert of the upload as read.
+     */
     @Override
     public AlertResponse markAllAsRead(Long uploadHistoryId) {
 
@@ -290,6 +304,9 @@ public class AlertServiceImpl implements AlertService {
         );
     }
 
+    /**
+     * Marks one alert as read after checking it belongs to the user's upload.
+     */
     @Override
     public AlertResponse markAsRead(Long uploadHistoryId, Long alertId) {
 
@@ -333,6 +350,9 @@ public class AlertServiceImpl implements AlertService {
         );
     }
 
+    /**
+     * Builds the alert response with the alert list, total count and unread count.
+     */
     private AlertResponse buildResponse(
             FinancialAnalysis analysis,
             UploadHistory uploadHistory,
@@ -431,6 +451,9 @@ public class AlertServiceImpl implements AlertService {
         return response;
     }
 
+    /**
+     * Finds the FinancialAnalysis of the upload that owns the alerts.
+     */
     private FinancialAnalysis getFinancialAnalysis(
             UploadHistory uploadHistory) {
 
@@ -467,6 +490,9 @@ public class AlertServiceImpl implements AlertService {
         );
     }
 
+    /**
+     * Finds the upload and checks that it belongs to the user.
+     */
     private UploadHistory getUploadHistory(
             Long uploadHistoryId,
             FinancialProfile profile) {
@@ -483,6 +509,10 @@ public class AlertServiceImpl implements AlertService {
                 );
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
 
         Authentication authentication =
@@ -511,6 +541,10 @@ public class AlertServiceImpl implements AlertService {
                 );
     }
 
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(
             User user) {
 
@@ -523,6 +557,9 @@ public class AlertServiceImpl implements AlertService {
                 );
     }
 
+    /**
+     * Converts the AI's alert type text into an AlertType, defaulting to REMINDER.
+     */
     private AlertType parseAlertType(String value) {
 
         if (value == null || value.isBlank()) {
@@ -539,6 +576,9 @@ public class AlertServiceImpl implements AlertService {
         }
     }
 
+    /**
+     * Converts the AI's severity text into an AlertSeverity.
+     */
     private AlertSeverity parseSeverity(String value) {
 
         if (value == null || value.isBlank()) {
@@ -555,6 +595,9 @@ public class AlertServiceImpl implements AlertService {
         }
     }
 
+    /**
+     * Returns the text, or an empty string when it is missing.
+     */
     private String safeText(
             String value,
             String fallback) {

@@ -13,10 +13,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (loginButton) loginButton.textContent = "Login to Financial Profile Setting";
   }
 
+  /** Full name must contain at least two words made of letters. */
   function validateFullName(value) {
     return /^[A-Za-zÀ-ÖØ-öø-ÿ]+(?:[ '\\-][A-Za-zÀ-ÖØ-öø-ÿ]+)+$/.test(value.trim());
   }
 
+  /** The five password rules: at least 8 characters, a lowercase letter, an uppercase letter, a number
+   * and a special character.
+   */
   function passwordChecks(password) {
     return {
       length: password.length >= 8,
@@ -27,6 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
   }
 
+  /** Counts how many rules pass: 2 or fewer is Weak, 3 or 4 is Medium and all 5 is Strong. */
   function passwordStrength(password) {
     const checks = passwordChecks(password);
     const score = Object.values(checks).filter(Boolean).length;
@@ -41,6 +46,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const strengthBar = qs("#passwordStrengthBar");
   const passwordRequirements = qs("#passwordRequirements");
 
+  /** Updates the strength label, the bar and the tick marks of the requirement list while the user
+   * types.
+   */
   function updatePasswordStrength() {
     if (!password || !strengthLabel || !strengthBar) return;
     const value = password.value;

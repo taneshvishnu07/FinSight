@@ -19,6 +19,10 @@ import org.springframework.security.web.SecurityFilterChain;
 
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Spring Security setup. The API is stateless and uses JWT. The login endpoints and the static
+ * frontend files are public and all other requests need a valid token.
+ */
 @Configuration
 @RequiredArgsConstructor
 public class SecurityConfig {
@@ -28,6 +32,10 @@ public class SecurityConfig {
     private final AuthenticationProvider authenticationProvider;
 
 
+    /**
+     * Defines which URLs are public, disables sessions and CSRF (JWT is used instead) and
+     * registers the JWT filter.
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {

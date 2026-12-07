@@ -14,6 +14,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Loads a user by email so Spring Security can authenticate them.
+ */
 @Service
 @RequiredArgsConstructor
 public class CustomUserDetailsService
@@ -21,6 +24,9 @@ public class CustomUserDetailsService
 
     private final UserRepository userRepository;
 
+    /**
+     * Finds the user by email or throws UsernameNotFoundException.
+     */
     @Override
     public UserDetails loadUserByUsername(
             String email)

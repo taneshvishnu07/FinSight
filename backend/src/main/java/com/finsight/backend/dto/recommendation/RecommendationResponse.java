@@ -8,6 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response containing the list of recommendations for an upload.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

@@ -12,6 +12,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Endpoints for behaviour analysis results (category totals, month-to-month change and spending
+ * patterns).
+ */
 @RestController
 @RequestMapping("/api/analysis")
 @RequiredArgsConstructor

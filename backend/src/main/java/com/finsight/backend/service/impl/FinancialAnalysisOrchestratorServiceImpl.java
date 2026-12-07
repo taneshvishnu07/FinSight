@@ -23,6 +23,11 @@ import com.finsight.backend.service.UnusualSpendingDetectionService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Runs the whole analysis pipeline for one upload in a fixed order: classification, transaction
+ * analysis, subscription detection, unusual spending, recommendations and alerts. It first checks
+ * that the AI service is running.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -375,6 +380,10 @@ public class FinancialAnalysisOrchestratorServiceImpl
      * ============================================================
      */
 
+    /**
+     * Copies the subscription, unusual-transaction and recommendation counts into the transaction
+     * analysis, so every page shows the same numbers.
+     */
     private void synchronizeTransactionAnalysis(
             TransactionAnalysisResponse transactionAnalysis,
             SubscriptionDetectionResponse subscriptionDetection,
@@ -474,6 +483,9 @@ public class FinancialAnalysisOrchestratorServiceImpl
      * ============================================================
      */
 
+    /**
+     * Returns the analysis status, defaulting to COMPLETED.
+     */
     private String determineStatus(
             TransactionAnalysisResponse transactionAnalysis) {
 
@@ -499,6 +511,9 @@ public class FinancialAnalysisOrchestratorServiceImpl
      * ============================================================
      */
 
+    /**
+     * Builds the final one-paragraph summary of the whole pipeline.
+     */
     private String generateSummary(
             TransactionAnalysisResponse transactionAnalysis,
             SubscriptionDetectionResponse subscriptionDetection,

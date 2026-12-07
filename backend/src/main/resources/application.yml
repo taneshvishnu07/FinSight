@@ -1,10 +1,15 @@
 spring:
   profiles:
+    # Profile used when none is set. Set SPRING_PROFILES_ACTIVE=prod when deploying. The settings of
+    # each profile are in application-dev.yml and application-prod.yml.
     active: dev
   
 finsight:
   currency:
+    # Currency used across the app: Malaysian ringgit.
     code: MYR
     symbol: RM
   ai-service:
+    # Address of the Python AI service. Set the FINSIGHT_AI_SERVICE_URL environment variable to change
+    # it.
     url: ${FINSIGHT_AI_SERVICE_URL:http://127.0.0.1:8000}

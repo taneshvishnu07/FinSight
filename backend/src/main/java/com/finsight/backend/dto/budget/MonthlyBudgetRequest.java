@@ -10,6 +10,10 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 
+/**
+ * Request body to save one monthly budget. budgetMonth must look like 2026-05 (year-month) and
+ * amount must be a whole number that is not negative.
+ */
 @Getter
 @Setter
 public class MonthlyBudgetRequest {

@@ -1,6 +1,10 @@
 /* FinSight File Notes: Loads and renders the main dashboard metrics, charts, comparisons, and financial summaries. */
 // FinSight chart defaults: match the application's typography and white content surfaces.
 if (window.Chart) { Chart.defaults.font.family = "Segoe UI, Arial, sans-serif"; Chart.defaults.color = "#0B2545"; }
+/** Dashboard start-up: loads the latest analysis, the transactions and the health insights in parallel,
+ * then draws the health overview, priority insights, charts and comparison tables. If an analysis is
+ * still running it shows a waiting message instead.
+ */
 document.addEventListener("DOMContentLoaded", async () => {
   const user = currentUser();
   if (isAnalysisRunning()) {
@@ -30,6 +34,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const chartColors = ["#3B82F6", "#06B6D4", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#EC4899", "#14B8A6", "#F97316", "#6366F1", "#84CC16", "#EAB308"];
     const categoryCanvas = qs("#categoryChart");
     if (categoryCanvas) {
+      /** Doughnut chart of expenses by category. */
       new Chart(categoryCanvas, {
         type: "doughnut",
         data: {
@@ -92,6 +97,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     const trendCanvas = qs("#trendChart");
     if (trendCanvas) {
+      /** Line chart of total spending for each of the last six months. */
       new Chart(trendCanvas, {
         type: "line",
         data: {
@@ -204,6 +210,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         </div>`;
 
       if (savingsRateCanvas) {
+        /** Line chart of the percentage of income kept each month (savings rate). */
         new Chart(savingsRateCanvas, {
           type: "line",
           data: {
@@ -276,6 +283,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // First-dashboard-login announcement for the built-in user guide.
+/** Shows the one-time welcome popup that points new users to the User Guide. */
 document.addEventListener("DOMContentLoaded", () => {
   const guideUser = currentUser();
   const guideKey = `finsight_user_guide_announcement_seen_${guideUser.email || guideUser.id || 'current-user'}`;

@@ -16,6 +16,9 @@ import com.finsight.backend.dto.subscription.SubscriptionDetectionResponse;
 import com.finsight.backend.entity.Transaction;
 import com.finsight.backend.entity.FinancialProfile;
 
+/**
+ * HTTP client for the AI service recommendation endpoint.
+ */
 @Component
 public class AiRecommendationClient {
 
@@ -27,6 +30,9 @@ public class AiRecommendationClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends transactions, the profile and detected subscriptions, and returns the recommendations.
+     */
     public RecommendationResponse generate(
             List<Transaction> transactions,
             FinancialProfile financialProfile,

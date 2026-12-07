@@ -22,6 +22,10 @@ import lombok.Setter;
                 @UniqueConstraint(columnNames = "email")
         }
 )
+/**
+ * A registered user. Stores the login details (email and BCrypt password hash) and the role. A
+ * user has at most one financial profile.
+ */
 public class User extends BaseEntity {
 
     @NotBlank

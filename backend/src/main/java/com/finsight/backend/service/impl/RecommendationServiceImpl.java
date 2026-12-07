@@ -39,6 +39,11 @@ import com.finsight.backend.service.UnusualSpendingDetectionService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Generates personalised recommendations. It sends transactions, the profile, budgets and detected
+ * subscriptions to the AI recommendation agent and saves the results against the upload's
+ * analysis.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -59,6 +64,9 @@ public class RecommendationServiceImpl
     private final UnusualSpendingDetectionService unusualSpendingDetectionService;
     private final AiRecommendationClient aiRecommendationClient;
 
+    /**
+     * Returns the saved recommendations of an upload.
+     */
     @Override
     @Transactional(readOnly = true)
     public RecommendationResponse getRecommendations(
@@ -147,6 +155,10 @@ public class RecommendationServiceImpl
         return response;
     }
 
+    /**
+     * Calls the AI agent, replaces the old recommendations with the new ones and updates the
+     * analysis counts.
+     */
     @Override
     public RecommendationResponse generateRecommendations(
             Long uploadHistoryId) {
@@ -355,6 +367,9 @@ public class RecommendationServiceImpl
         return aiResponse;
     }
 
+    /**
+     * Saves one recommendation.
+     */
     private void saveRecommendation(Recommendation recommendation) {
         Recommendation nonNullRecommendation = Objects.requireNonNull(
                 recommendation,
@@ -363,6 +378,10 @@ public class RecommendationServiceImpl
         recommendationRepository.save(nonNullRecommendation);
     }
 
+    /**
+     * Finds the FinancialAnalysis of the upload, or creates one, so recommendations always attach
+     * to the same record.
+     */
     private FinancialAnalysis getOrCreateFinancialAnalysisForUpload(
             UploadHistory uploadHistory,
             FinancialProfile financialProfile,
@@ -480,6 +499,9 @@ public class RecommendationServiceImpl
         );
     }
 
+    /**
+     * Converts one AI recommendation into a Recommendation entity.
+     */
     private Recommendation convertToEntity(
             RecommendationItemResponse item,
             FinancialAnalysis financialAnalysis) {
@@ -549,6 +571,9 @@ public class RecommendationServiceImpl
         return entity;
     }
 
+    /**
+     * Converts a Recommendation entity into the API response.
+     */
     private RecommendationItemResponse convertToResponse(
             Recommendation entity) {
 
@@ -607,6 +632,9 @@ public class RecommendationServiceImpl
         return response;
     }
 
+    /**
+     * Converts the AI's type text into a RecommendationType, defaulting to OTHER.
+     */
     private RecommendationType parseRecommendationType(
             String value) {
 
@@ -624,6 +652,9 @@ public class RecommendationServiceImpl
         }
     }
 
+    /**
+     * Converts the AI's priority text into a RecommendationPriority.
+     */
     private RecommendationPriority parseRecommendationPriority(
             String value) {
 
@@ -641,6 +672,10 @@ public class RecommendationServiceImpl
         }
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
 
         Authentication authentication =
@@ -669,6 +704,10 @@ public class RecommendationServiceImpl
                 );
     }
 
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(
             User user) {
 
@@ -681,6 +720,9 @@ public class RecommendationServiceImpl
                 );
     }
 
+    /**
+     * Returns the amount, or zero when it is missing.
+     */
     private BigDecimal safeAmount(
             BigDecimal value) {
 
@@ -697,6 +739,9 @@ public class RecommendationServiceImpl
         );
     }
 
+    /**
+     * Returns the text, or an empty string when it is missing.
+     */
     private String safeText(
             String value,
             String fallback) {

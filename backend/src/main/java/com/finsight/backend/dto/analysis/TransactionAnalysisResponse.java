@@ -10,6 +10,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response with behaviour analysis results: category totals, month-to-month changes and spending
+ * patterns.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

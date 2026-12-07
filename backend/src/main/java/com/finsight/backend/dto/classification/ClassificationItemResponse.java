@@ -6,6 +6,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Classification result for one transaction: the category predicted by the AI, its confidence, the
+ * mapped system category, the source (rule or model) and whether the stored category was changed.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

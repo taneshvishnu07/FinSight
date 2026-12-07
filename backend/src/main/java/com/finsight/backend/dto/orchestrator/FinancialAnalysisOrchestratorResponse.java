@@ -10,6 +10,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Combined response of the full analysis pipeline. It contains the result of each step.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

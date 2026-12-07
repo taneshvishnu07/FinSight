@@ -1,3 +1,9 @@
+"""
+Expense forecasting agent. Predicts monthly expenses from past months using a Random Forest
+blended with the spending trend. With fewer than three months it falls back to a weighted
+moving average.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -18,6 +24,10 @@ class ExpenseForecaster:
     """
 
     def __init__(self) -> None:
+        """
+        Sets a fixed random seed and the minimum number of months (3) needed to train the
+        model.
+        """
         self.random_state = 42
         self.minimum_months_for_model = 3
 
@@ -26,6 +36,11 @@ class ExpenseForecaster:
         transactions: list[dict[str, Any]],
         months_ahead: int = 1,
     ) -> dict[str, Any]:
+        """
+        Adds up expenses per month and forecasts the next months_ahead months. Returns the
+        model used, the historical average and each forecast month with a lower and upper
+        bound.
+        """
         dataframe = self._prepare(transactions)
         if dataframe.empty:
             return self._empty()
@@ -60,6 +75,9 @@ class ExpenseForecaster:
         }
 
     def _prepare(self, transactions: list[dict[str, Any]]) -> pd.DataFrame:
+        """
+        Cleans the transactions: keeps valid expense rows with a date and a positive amount.
+        """
         dataframe = pd.DataFrame(transactions)
         required = {"amount", "type", "transactionDate"}
         if dataframe.empty or not required.issubset(dataframe.columns):
@@ -78,6 +96,11 @@ class ExpenseForecaster:
     def _hybrid_random_forest(
         self, monthly: pd.DataFrame, months_ahead: int
     ) -> list[dict[str, Any]]:
+        """
+        Blends three predictions: 45% Random Forest, 40% trend and 15% recent weighted
+        average. The result is limited to a sensible range, and the bounds widen for later
+        months.
+        """
         y = monthly["amount"].astype(float).to_numpy()
         x = np.arange(len(y)).reshape(-1, 1)
 
@@ -146,6 +169,10 @@ class ExpenseForecaster:
     def _weighted_average(
         self, monthly: pd.DataFrame, months_ahead: int
     ) -> list[dict[str, Any]]:
+        """
+        Simple forecast for short histories: a weighted average of the last three months,
+        where newer months count more.
+        """
         values = monthly["amount"].astype(float).tolist()
         recent = values[-min(3, len(values)):]
         weights = list(range(1, len(recent) + 1))
@@ -166,6 +193,7 @@ class ExpenseForecaster:
         ]
 
     def _empty(self) -> dict[str, Any]:
+        """Builds the result returned when there is not enough expense data."""
         return {
             "status": "SUCCESS",
             "message": "Insufficient expense data for forecasting.",

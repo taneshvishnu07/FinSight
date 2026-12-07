@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * One unusual transaction with its amount, category, anomaly score, severity and the reason it was
+ * flagged.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

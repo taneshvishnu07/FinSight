@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response for the health overview: score, status, savings rate, summary, insights, positive
+ * behaviours, financial risks and priority actions. The Dashboard and Report pages both use it.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

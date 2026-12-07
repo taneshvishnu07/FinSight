@@ -1,3 +1,8 @@
+"""
+Unusual spending agent. Uses an Isolation Forest to find expenses that are far larger than
+normal, then applies simple business rules so only meaningful purchases are reported.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -8,11 +13,23 @@ from sklearn.ensemble import IsolationForest
 
 
 class UnusualSpendingDetector:
+    """
+    Finds unusual discretionary expenses. Essential categories (housing, utilities,
+    groceries, transport, healthcare, education, financial) are never reported.
+    """
     def __init__(self) -> None:
+        """
+        Sets a fixed random seed for repeatable results and the minimum amount (RM100) an
+        expense must reach to be reported.
+        """
         self.random_state = 42
         self.minimum_amount = 100.0
 
     def detect(self, transactions: list[dict[str, Any]]) -> dict[str, Any]:
+        """
+        Returns the unusual transactions with a score, a severity and a plain-language
+        reason, plus the average expense and standard deviation used as the benchmark.
+        """
         dataframe = pd.DataFrame(transactions)
         if dataframe.empty:
             return self._empty("No transactions were available for unusual spending analysis.")
@@ -48,12 +65,17 @@ class UnusualSpendingDetector:
         benchmark_amounts = all_expenses["amount"].astype(float).to_numpy()
         average = float(np.mean(benchmark_amounts)) if len(benchmark_amounts) else float(np.mean(candidate_amounts))
         std = float(np.std(benchmark_amounts)) if len(benchmark_amounts) else float(np.std(candidate_amounts))
+        # Expected share of unusual transactions: about two in the data, kept between 5% and 20%.
         contamination = min(max(2.0 / len(candidate_amounts), 0.05), 0.20)
 
+        # With fewer than three expenses there is not enough data to train the model, so use a simple
+        # rule instead: at least RM100 and at least twice the average.
         if len(candidate_amounts) < 3:
             flags = candidate_amounts >= max(self.minimum_amount, average * 2.0)
             scores = np.where(flags, 1.0, 0.0)
         else:
+            # Isolation Forest learns what a normal amount looks like and isolates amounts that are
+            # rare or extreme.
             model = IsolationForest(
                 n_estimators=300,
                 contamination=contamination,
@@ -67,11 +89,15 @@ class UnusualSpendingDetector:
         anomalies: list[dict[str, Any]] = []
         for index, (_, row) in enumerate(expenses.iterrows()):
             amount = float(row["amount"])
+            # Business rule on top of the model: an expense is only reported if it is at least RM100
+            # and at least twice the average, so small purchases are never flagged.
             domain_flag = amount >= self.minimum_amount and amount >= average * 2.0
             if not bool(flags[index]) or not domain_flag:
                 continue
 
             multiple = amount / average if average > 0 else 0.0
+            # Severity depends on how many times larger the expense is than the average: 5x or more
+            # CRITICAL, 3x or more HIGH, otherwise MEDIUM.
             severity = "CRITICAL" if multiple >= 5 else "HIGH" if multiple >= 3 else "MEDIUM"
             description = str(row.get("description", "Transaction")) if pd.notna(row.get("description", "")) else "Transaction"
             category = str(row.get("category", "OTHER")) if pd.notna(row.get("category", "OTHER")) else "OTHER"
@@ -113,6 +139,7 @@ class UnusualSpendingDetector:
         }
 
     def _summary(self, count: int, average: float) -> str:
+        """Writes the one-sentence summary of how many unusual expenses were found."""
         if count == 0:
             return "No unusually high spending was detected in the transactions reviewed."
         if count == 1:
@@ -120,6 +147,9 @@ class UnusualSpendingDetector:
         return f"{count} expenses stand out as unusual compared with the average expense of RM {average:.2f}."
 
     def _empty(self, message: str, status: str = "SUCCESS") -> dict[str, Any]:
+        """
+        Builds the result returned when there is nothing to analyse or the input is invalid.
+        """
         return {
             "status": status,
             "message": message,

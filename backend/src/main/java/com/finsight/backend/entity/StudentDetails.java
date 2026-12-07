@@ -12,6 +12,10 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 
+/**
+ * Extra profile fields for students: institution, course, study year, monthly allowance and
+ * scholarship.
+ */
 @Entity
 @Table(name = "student_details")
 public class StudentDetails extends BaseEntity {

@@ -8,6 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response with the detected recurring payments and their monthly cost.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

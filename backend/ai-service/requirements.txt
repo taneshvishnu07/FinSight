@@ -1,7 +1,13 @@
+# Web framework for the AI service.
 fastapi
+# Server that runs FastAPI: python -m uvicorn app.main:app --port 8000
 uvicorn[standard]
+# Data handling for transactions.
 pandas
 numpy
+# Machine learning: TF-IDF + Logistic Regression, K-Means, Isolation Forest, Random Forest.
 scikit-learn
+# Saves and loads the trained classification model in models/.
 joblib
+# Request validation for the API.
 pydantic

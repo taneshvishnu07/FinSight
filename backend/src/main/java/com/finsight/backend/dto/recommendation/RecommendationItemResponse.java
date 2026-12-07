@@ -6,6 +6,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * One recommendation: type, priority, title, message, the related amount, category or merchant,
+ * and which agent generated it.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

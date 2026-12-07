@@ -26,6 +26,10 @@ import com.finsight.backend.service.TransactionClassificationService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Sends an upload's transactions to the AI classifier and saves any category that changed. It runs
+ * first in the pipeline so every later agent uses the updated categories.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -38,6 +42,9 @@ public class TransactionClassificationServiceImpl
     private final UploadHistoryRepository uploadHistoryRepository;
     private final AiClassificationClient aiClassificationClient;
 
+    /**
+     * Classifies every transaction of the upload and saves the ones whose category changed.
+     */
     @Override
     public ClassificationResponse classifyUpload(Long uploadHistoryId) {
         if (uploadHistoryId == null) {
@@ -129,6 +136,9 @@ public class TransactionClassificationServiceImpl
         return aiResponse;
     }
 
+    /**
+     * Finds a transaction in the list by id.
+     */
     private Transaction findTransactionById(
             List<Transaction> transactions,
             Long transactionId) {
@@ -146,6 +156,10 @@ public class TransactionClassificationServiceImpl
         return null;
     }
 
+    /**
+     * Converts the category name returned by the AI into a TransactionCategory, or null if it is
+     * unknown.
+     */
     private TransactionCategory parseCategory(String value) {
         if (value == null || value.isBlank()) {
             return null;
@@ -160,6 +174,10 @@ public class TransactionClassificationServiceImpl
         }
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         Authentication authentication =
                 SecurityContextHolder.getContext().getAuthentication();
@@ -177,6 +195,10 @@ public class TransactionClassificationServiceImpl
                 ));
     }
 
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(User user) {
         return financialProfileRepository.findByUser(user)
                 .orElseThrow(() -> new IllegalStateException(

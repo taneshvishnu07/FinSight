@@ -7,6 +7,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Request body for registration (name, email and password) with validation rules.
+ */
 @Getter
 @Setter
 public class RegisterRequest {

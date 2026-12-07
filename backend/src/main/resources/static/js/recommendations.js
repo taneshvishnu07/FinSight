@@ -1,4 +1,5 @@
 /* FinSight File Notes: Loads and displays personalised recommendations in the original card format. */
+/** Shows the main basis of a recommendation (for example Budget or Savings) from its type. */
 function recommendationBasis(type) {
   const map = {
     BUDGET_ADJUSTMENT: "Budget",
@@ -12,6 +13,7 @@ function recommendationBasis(type) {
   return map[String(type || "OTHER").toUpperCase()] || "Financial activity";
 }
 
+/** Loads the recommendations of the latest upload and draws them as priority-labelled cards. */
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     if (isAnalysisRunning()) { showAnalysisPendingPage(); return; }

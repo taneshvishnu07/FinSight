@@ -12,6 +12,9 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
+/**
+ * Request body to edit a transaction.
+ */
 @Getter
 @Setter
 public class TransactionUpdateRequest {

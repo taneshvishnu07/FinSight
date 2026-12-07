@@ -10,9 +10,16 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * Turns exceptions into consistent JSON error responses so the frontend always receives a readable
+ * message.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    /**
+     * Bean validation failed (400). Returns the first field error message.
+     */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> handleValidation(
             MethodArgumentNotValidException exception) {
@@ -27,18 +34,27 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, message);
     }
 
+    /**
+     * Invalid input (400).
+     */
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, Object>> handleIllegalArgument(
             IllegalArgumentException exception) {
         return build(HttpStatus.BAD_REQUEST, safeMessage(exception, "Invalid request."));
     }
 
+    /**
+     * Database rule broken, such as a duplicate email (409).
+     */
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrity(
             DataIntegrityViolationException exception) {
         return build(HttpStatus.CONFLICT, "This operation conflicts with existing FinSight data. Please refresh and try again.");
     }
 
+    /**
+     * Business-rule or runtime error. Returns a user-safe message.
+     */
     @ExceptionHandler(RuntimeException.class)
     public ResponseEntity<Map<String, Object>> handleRuntime(
             RuntimeException exception) {
@@ -49,12 +65,18 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, message);
     }
 
+    /**
+     * Fallback for anything unexpected (500) without leaking internal details.
+     */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleException(
             Exception exception) {
         return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected server error occurred. Please try again.");
     }
 
+    /**
+     * Creates the error response body with status and message.
+     */
     private ResponseEntity<Map<String, Object>> build(
             HttpStatus status, String message) {
 
@@ -65,11 +87,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(status).body(body);
     }
 
+    /**
+     * Returns the exception message, or a fallback when it is empty.
+     */
     private String safeMessage(Exception exception, String fallback) {
         String message = exception.getMessage();
         return message == null || message.isBlank() ? fallback : message;
     }
 
+    /**
+     * Decides whether a runtime message is safe to show to the user.
+     */
     private String userSafeRuntimeMessage(RuntimeException exception) {
         String message = exception.getMessage();
         if (message == null || message.isBlank()) {

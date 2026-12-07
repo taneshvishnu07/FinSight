@@ -20,6 +20,9 @@ public class DatabaseSchemaRepair implements ApplicationRunner {
 
     private final JdbcTemplate jdbcTemplate;
 
+    /**
+     * Runs once at startup and applies the small schema repairs below.
+     */
     @Override
     public void run(ApplicationArguments args) {
         repairFinancialAnalysisProfileConstraint();
@@ -27,6 +30,10 @@ public class DatabaseSchemaRepair implements ApplicationRunner {
         repairMonthlyBudgetsTable();
     }
 
+    /**
+     * Drops any unique index on financial_analysis.financial_profile_id and adds a normal index,
+     * so one profile can have many analyses.
+     */
     private void repairFinancialAnalysisProfileConstraint() {
         try {
             List<String> uniqueIndexes = jdbcTemplate.queryForList(
@@ -61,6 +68,10 @@ public class DatabaseSchemaRepair implements ApplicationRunner {
         }
     }
 
+    /**
+     * Gives the old single monthly_budget column a default of 0, so older databases still accept
+     * new profiles now that budgets are stored per month.
+     */
     private void repairLegacyFinancialProfileBudgetColumn() {
         try {
             Integer count = jdbcTemplate.queryForObject(
@@ -78,6 +89,10 @@ public class DatabaseSchemaRepair implements ApplicationRunner {
         }
     }
 
+    /**
+     * Creates the monthly_budgets table if missing, adds missing columns, removes duplicate rows,
+     * then adds the unique (profile, month) key, an index and the foreign key.
+     */
     private void repairMonthlyBudgetsTable() {
         try {
             jdbcTemplate.execute(
@@ -147,6 +162,9 @@ public class DatabaseSchemaRepair implements ApplicationRunner {
         }
     }
 
+    /**
+     * Adds a column to a table only if it is missing.
+     */
     private void ensureColumn(String table, String column, String definition) {
         Integer count = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM information_schema.COLUMNS "

@@ -13,6 +13,9 @@ import org.springframework.web.client.RestClient;
 import com.finsight.backend.dto.subscription.SubscriptionDetectionResponse;
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * HTTP client for the AI service subscription-detection endpoint.
+ */
 @Component
 public class AiSubscriptionClient {
 
@@ -24,6 +27,9 @@ public class AiSubscriptionClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends the transactions and returns the detected recurring payments.
+     */
     public SubscriptionDetectionResponse detect(List<Transaction> transactions) {
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("transactions", AiTransactionPayloadBuilder.build(transactions));

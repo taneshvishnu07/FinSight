@@ -27,6 +27,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Business logic for the financial profile page: saving the occupation details, goal period and
+ * the 12 monthly budgets, with validation.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -36,6 +40,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
     private final MonthlyBudgetRepository monthlyBudgetRepository;
     private final UserRepository userRepository;
 
+    /**
+     * Validates and saves a new profile with its occupation details and monthly budgets.
+     */
     @Override
     public FinancialProfileResponse createProfile(FinancialProfileCreateRequest request) {
         User user = getAuthenticatedUser();
@@ -58,6 +65,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return mapToResponse(savedProfile);
     }
 
+    /**
+     * Returns the logged-in user's profile with its details and budgets.
+     */
     @Override
     @Transactional(readOnly = true)
     public FinancialProfileResponse getMyProfile() {
@@ -67,6 +77,10 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return mapToResponse(profile);
     }
 
+    /**
+     * Validates and updates the profile, switching the occupation details if the occupation
+     * changed.
+     */
     @Override
     public FinancialProfileResponse updateProfile(FinancialProfileCreateRequest request) {
         User user = getAuthenticatedUser();
@@ -91,6 +105,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return mapToResponse(updatedProfile);
     }
 
+    /**
+     * Copies the student, employee or other details from the request onto the profile.
+     */
     private void applyOccupationDetails(FinancialProfile profile, FinancialProfileCreateRequest request) {
         if (request.getOccupationType() == OccupationType.STUDENT) {
             StudentDetails details = profile.getStudentDetails();
@@ -121,6 +138,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         }
     }
 
+    /**
+     * Checks that the fields required for the chosen occupation are present and valid.
+     */
     private void validateProfileDetails(FinancialProfileCreateRequest request) {
         if (request == null) {
             throw new IllegalArgumentException("Financial profile data is required.");
@@ -162,6 +182,10 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         }
     }
 
+    /**
+     * Checks each monthly budget: the month must use YYYY-MM format and the amount must be a whole
+     * number that is not negative.
+     */
     private void validateMonthlyBudgets(List<MonthlyBudgetRequest> requests) {
         if (requests == null) return;
         for (MonthlyBudgetRequest request : requests) {
@@ -178,6 +202,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         }
     }
 
+    /**
+     * Saves the monthly budgets from the request onto the profile.
+     */
     private void saveMonthlyBudgets(FinancialProfile profile, List<MonthlyBudgetRequest> requests) {
         if (requests == null || requests.isEmpty()) return;
 
@@ -193,12 +220,18 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         monthlyBudgetRepository.flush();
     }
 
+    /**
+     * Throws the given message when the text is null or blank.
+     */
     private void requireText(String value, String message) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(message);
         }
     }
 
+    /**
+     * Deletes the logged-in user's profile.
+     */
     @Override
     public void deleteProfile() {
         User user = getAuthenticatedUser();
@@ -207,6 +240,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         financialProfileRepository.delete(Objects.requireNonNull(profile));
     }
 
+    /**
+     * Builds the student details (institution, course, study year, allowance, scholarship).
+     */
     private StudentDetails createStudentDetails(FinancialProfileCreateRequest request, FinancialProfile profile) {
         StudentDetails details = new StudentDetails();
         details.setFinancialProfile(profile);
@@ -218,6 +254,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return details;
     }
 
+    /**
+     * Builds the employee details (occupation, company, salary, side income).
+     */
     private EmployeeDetails createEmployeeDetails(FinancialProfileCreateRequest request, FinancialProfile profile) {
         EmployeeDetails details = new EmployeeDetails();
         details.setFinancialProfile(profile);
@@ -228,6 +267,10 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return details;
     }
 
+    /**
+     * Builds the details for the Others occupation, which are stored in the employee details
+     * table.
+     */
     private EmployeeDetails createOtherDetails(FinancialProfileCreateRequest request, FinancialProfile profile) {
         EmployeeDetails details = new EmployeeDetails();
         details.setFinancialProfile(profile);
@@ -238,6 +281,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         return details;
     }
 
+    /**
+     * Updates the stored details for the Others occupation.
+     */
     private void updateOtherDetails(EmployeeDetails details, FinancialProfileCreateRequest request) {
         details.setOccupation(request.getOccupation().trim());
         details.setCompanyName("Not specified");
@@ -245,6 +291,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         details.setHasSideIncome(Boolean.FALSE);
     }
 
+    /**
+     * Updates the stored student details.
+     */
     private void updateStudentDetails(StudentDetails details, FinancialProfileCreateRequest request) {
         details.setInstitution(request.getInstitution());
         details.setCourse(request.getCourse());
@@ -253,6 +302,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         details.setReceivesScholarship(request.getReceivesScholarship());
     }
 
+    /**
+     * Updates the stored employee details.
+     */
     private void updateEmployeeDetails(EmployeeDetails details, FinancialProfileCreateRequest request) {
         details.setOccupation(request.getOccupation());
         details.setCompanyName(request.getCompanyName());
@@ -260,6 +312,10 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
         details.setHasSideIncome(request.getHasSideIncome());
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null
@@ -272,6 +328,9 @@ public class FinancialProfileServiceImpl implements FinancialProfileService {
                 .orElseThrow(() -> new IllegalStateException("Authenticated user not found."));
     }
 
+    /**
+     * Converts the profile entity and its details into the API response.
+     */
     private FinancialProfileResponse mapToResponse(FinancialProfile profile) {
         StudentDetails student = profile.getStudentDetails();
         EmployeeDetails employee = profile.getEmployeeDetails();

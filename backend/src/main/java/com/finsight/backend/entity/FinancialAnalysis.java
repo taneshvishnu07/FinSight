@@ -23,6 +23,10 @@ import java.util.List;
                 @Index(name = "idx_financial_analysis_profile_id", columnList = "financial_profile_id")
         }
 )
+/**
+ * Saved result of an analysis run: totals for income, expenses and savings, counts of
+ * subscriptions, unusual transactions and recommendations, and a summary.
+ */
 public class FinancialAnalysis extends BaseEntity {
 
    @ManyToOne(fetch = FetchType.LAZY)

@@ -20,6 +20,10 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+/**
+ * One income or expense record, either from a CSV upload or added manually. The classification
+ * agent can set or change the category.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

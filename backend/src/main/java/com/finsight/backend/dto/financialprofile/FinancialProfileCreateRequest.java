@@ -13,6 +13,10 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Request body used to create or update a financial profile, including the student or employee
+ * details.
+ */
 @Getter
 @Setter
 public class FinancialProfileCreateRequest {

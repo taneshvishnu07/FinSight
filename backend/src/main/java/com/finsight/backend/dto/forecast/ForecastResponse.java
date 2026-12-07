@@ -8,6 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response containing the expense forecast for the coming months.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

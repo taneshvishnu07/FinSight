@@ -10,6 +10,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Endpoint for the Recurring Payments page.
+ */
 @RestController
 @RequestMapping("/api/subscriptions")
 @RequiredArgsConstructor

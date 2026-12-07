@@ -12,6 +12,10 @@ import java.math.BigDecimal;
 @Setter
 @NoArgsConstructor
 
+/**
+ * Extra profile fields for employees: occupation, company, monthly salary and whether the user has
+ * side income.
+ */
 @Entity
 @Table(name = "employee_details")
 public class EmployeeDetails extends BaseEntity {

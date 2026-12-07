@@ -8,6 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response for the alerts API: the upload id and the list of alerts.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

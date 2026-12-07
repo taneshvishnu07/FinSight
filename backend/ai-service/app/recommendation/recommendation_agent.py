@@ -1,3 +1,10 @@
+"""
+Recommendation agent. Creates personalised suggestions using fixed rules, so each
+recommendation can be traced to a clear reason. It uses the transactions, the financial
+profile (including monthly budgets), the subscription result and the unusual-spending
+result.
+"""
+
 from __future__ import annotations
 
 from collections import defaultdict
@@ -16,6 +23,12 @@ class RecommendationAgent:
         anomaly_analysis: dict[str, Any] | None,
         financial_profile: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        """
+        Builds the recommendations and sorts them HIGH, MEDIUM, LOW. Rules checked: monthly
+        budget over or under, financial goal, student allowance, employee income gap,
+        missing income, share of income spent, low savings, dominant category, subscriptions
+        and the largest unusual purchase.
+        """
         transactions = transactions or []
         subscription_analysis = subscription_analysis or {}
         anomaly_analysis = anomaly_analysis or {}
@@ -76,6 +89,8 @@ class RecommendationAgent:
                     related_amount=room,
                 ))
 
+        # Financial goal: show how much could be saved over the goal period at the current monthly
+        # savings.
         if goal_months > 0 and monthly_savings > 0:
             projected_goal_savings = monthly_savings * goal_months
             recommendations.append(self._item(
@@ -85,6 +100,7 @@ class RecommendationAgent:
                 related_amount=projected_goal_savings,
             ))
 
+        # Students: suggest staying within the monthly allowance when average spending is above it.
         if occupation_type == "STUDENT" and monthly_allowance > 0:
             allowance_variance = monthly_expense - monthly_allowance
             if allowance_variance > 0:
@@ -95,6 +111,8 @@ class RecommendationAgent:
                     related_amount=allowance_variance,
                 ))
 
+        # Employees: low-priority suggestion when recorded income differs from the profile salary by
+        # more than 20%.
         if occupation_type == "EMPLOYEE" and monthly_salary > 0 and income > 0:
             salary_gap = abs(income / period_months - monthly_salary)
             if salary_gap > monthly_salary * 0.20:
@@ -105,12 +123,15 @@ class RecommendationAgent:
                     related_amount=salary_gap,
                 ))
 
+        # Without income data the savings rate cannot be judged, so ask for complete income records.
         if income <= 0:
             recommendations.append(self._item(
                 "CASHFLOW_IMPROVEMENT", "HIGH", "Start with a clear income picture",
                 "There is not enough income data in this upload to judge your savings rate reliably. Adding complete income transactions will make the financial advice more useful.",
             ))
         else:
+            # Share of income spent: 70% or more is HIGH (reduce spending), 50% or more is MEDIUM
+            # (increase savings).
             expense_ratio = expense / income
             savings_ratio = savings / income
 
@@ -127,6 +148,7 @@ class RecommendationAgent:
                     related_amount=expense,
                 ))
 
+            # Savings below 10% of income get a HIGH priority recommendation.
             if savings_ratio < 0.10:
                 recommendations.append(self._item(
                     "INCREASE_SAVINGS", "HIGH", "Build a stronger savings cushion",
@@ -134,6 +156,8 @@ class RecommendationAgent:
                     related_amount=max(savings, 0),
                 ))
 
+        # Dominant category: one category at 30% or more of expenses is HIGH, 20% or more is MEDIUM.
+        # Only the largest one is reported.
         if expense > 0:
             for category, amount in sorted(category_totals.items(), key=lambda pair: pair[1], reverse=True):
                 ratio = amount / expense
@@ -154,6 +178,8 @@ class RecommendationAgent:
                     ))
                     break
 
+        # Subscriptions: priority depends on how much of the income they take (20% or more HIGH, 10%
+        # or more MEDIUM, otherwise LOW).
         monthly_subscription = self._number(subscription_analysis.get("estimatedMonthlySubscriptionCost"))
         subscription_count = int(self._number(subscription_analysis.get("subscriptionCount")))
         if subscription_count > 0 and monthly_subscription > 0:
@@ -165,6 +191,7 @@ class RecommendationAgent:
                 related_amount=monthly_subscription,
             ))
 
+        # Unusual spending: recommend checking the largest unusual purchase.
         anomalies = anomaly_analysis.get("anomalies") or []
         if anomalies:
             highest = max(anomalies, key=lambda item: self._number(item.get("amount")))
@@ -179,12 +206,14 @@ class RecommendationAgent:
                 related_merchant=merchant,
             ))
 
+        # Always return at least one recommendation, even when no issue was found.
         if not recommendations:
             recommendations.append(self._item(
                 "FINANCIAL_GOAL", "LOW", "Keep building healthy spending habits",
                 "Your current transaction pattern does not show a major issue that needs immediate attention. Keep tracking your spending and review your largest expenses regularly.",
             ))
 
+        # Most urgent first.
         recommendations.sort(key=lambda item: {"HIGH": 0, "MEDIUM": 1, "LOW": 2}.get(item["priority"], 3))
         high = sum(item["priority"] == "HIGH" for item in recommendations)
         medium = sum(item["priority"] == "MEDIUM" for item in recommendations)
@@ -223,6 +252,10 @@ class RecommendationAgent:
         related_category: str | None = None,
         related_merchant: str | None = None,
     ) -> dict[str, Any]:
+        """
+        Creates one recommendation dictionary (type, priority, title, message and the
+        related amount, category or merchant).
+        """
         return {
             "id": None,
             "type": recommendation_type,
@@ -237,6 +270,7 @@ class RecommendationAgent:
 
     @staticmethod
     def _amount(transaction: dict[str, Any]) -> float:
+        """Reads a transaction's amount as a number, or 0 when invalid."""
         try:
             return float(transaction.get("amount") or 0)
         except (TypeError, ValueError):
@@ -244,6 +278,7 @@ class RecommendationAgent:
 
     @staticmethod
     def _number(value: Any) -> float:
+        """Converts any value to a number, or 0 when it cannot be converted."""
         try:
             return float(value or 0)
         except (TypeError, ValueError):
@@ -251,15 +286,18 @@ class RecommendationAgent:
 
     @staticmethod
     def _type(transaction: dict[str, Any]) -> str:
+        """Returns the transaction type (INCOME or EXPENSE) in upper case."""
         return str(transaction.get("type") or "").upper().strip()
 
     @staticmethod
     def _text(value: Any, fallback: str) -> str:
+        """Returns the trimmed text, or the fallback when it is empty."""
         text = str(value or "").strip()
         return text if text else fallback
 
     @staticmethod
     def _monthly_budget_map(financial_profile: dict[str, Any]) -> dict[str, float]:
+        """Converts the profile's monthly budgets into a {YYYY-MM: amount} dictionary."""
         rows = financial_profile.get("monthlyBudgets") or []
         result: dict[str, float] = {}
         if isinstance(rows, list):
@@ -277,6 +315,7 @@ class RecommendationAgent:
 
     @staticmethod
     def _monthly_expense_stats(transactions: list[dict[str, Any]]) -> dict[str, float]:
+        """Adds up expenses for each month (YYYY-MM)."""
         result: dict[str, float] = {}
         for transaction in transactions:
             if str(transaction.get("type") or "").upper() != "EXPENSE":
@@ -289,16 +328,19 @@ class RecommendationAgent:
 
     @staticmethod
     def _analysis_months(transactions: list[dict[str, Any]]) -> int:
+        """Counts how many different months appear in the transactions (at least 1)."""
         dates = {str(t.get("transactionDate"))[:7] for t in transactions if t.get("transactionDate")}
         return max(len(dates), 1)
 
     @staticmethod
     def _earliest_date(transactions: list[dict[str, Any]]) -> str | None:
+        """Earliest transaction date, or None."""
         dates = [str(t.get("transactionDate"))[:10] for t in transactions if t.get("transactionDate")]
         return min(dates) if dates else None
 
     @staticmethod
     def _latest_date(transactions: list[dict[str, Any]]) -> str | None:
+        """Latest transaction date, or None."""
         dates = [str(t.get("transactionDate"))[:10] for t in transactions if t.get("transactionDate")]
         return max(dates) if dates else None
 

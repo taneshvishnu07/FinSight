@@ -12,6 +12,9 @@ import com.finsight.backend.service.ForecastService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Endpoint for the short-term expense forecast shown on the Financial Report page.
+ */
 @RestController
 @RequestMapping("/api/forecast")
 @RequiredArgsConstructor
@@ -19,6 +22,10 @@ public class ForecastController {
 
     private final ForecastService forecastService;
 
+    /**
+     * Forecasts expenses for the next N months (monthsAhead, default 1) using the upload's
+     * transactions.
+     */
     @PostMapping("/{uploadHistoryId}")
     public ResponseEntity<ForecastResponse> forecast(
             @PathVariable Long uploadHistoryId,

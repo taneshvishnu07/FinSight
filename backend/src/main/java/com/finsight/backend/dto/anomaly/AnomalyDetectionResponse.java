@@ -8,6 +8,11 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response of unusual-spending detection: the period analysed, expense statistics (average and
+ * standard deviation), the number of unusual transactions, the transactions themselves and a
+ * summary.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

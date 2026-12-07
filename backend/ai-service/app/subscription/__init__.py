@@ -1,0 +1,2 @@
+"""Subscription detection agent package."""
+

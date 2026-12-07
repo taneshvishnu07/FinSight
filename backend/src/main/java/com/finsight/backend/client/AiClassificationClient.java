@@ -13,6 +13,9 @@ import org.springframework.web.client.RestClient;
 import com.finsight.backend.dto.classification.ClassificationResponse;
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * HTTP client for the AI service transaction-classification endpoint.
+ */
 @Component
 public class AiClassificationClient {
 
@@ -24,6 +27,9 @@ public class AiClassificationClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends transaction descriptions and returns the predicted categories.
+     */
     public ClassificationResponse classify(List<Transaction> transactions) {
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("transactions", AiTransactionPayloadBuilder.build(transactions));

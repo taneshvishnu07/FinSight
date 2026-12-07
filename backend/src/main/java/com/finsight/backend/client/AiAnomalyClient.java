@@ -13,6 +13,9 @@ import org.springframework.web.client.RestClient;
 import com.finsight.backend.dto.anomaly.AnomalyDetectionResponse;
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * HTTP client for the AI service unusual-spending (anomaly) endpoint.
+ */
 @Component
 public class AiAnomalyClient {
 
@@ -24,6 +27,9 @@ public class AiAnomalyClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends the transactions and returns the anomalies found.
+     */
     public AnomalyDetectionResponse detect(List<Transaction> transactions) {
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("transactions", AiTransactionPayloadBuilder.build(transactions));

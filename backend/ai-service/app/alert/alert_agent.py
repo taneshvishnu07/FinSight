@@ -1,3 +1,8 @@
+"""
+Alert agent. Turns the analysis results into plain-language alerts using fixed rules. It
+does not use machine learning, so every alert can be explained.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -15,6 +20,13 @@ class AlertAgent:
         anomaly_analysis: dict[str, Any] | None,
         financial_profile: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        """
+        Builds the list of alerts. Rules checked: monthly budget exceeded, low savings pace
+        for the goal period, student spending above allowance, employee income below profile
+        salary, share of income spent, low or negative savings, each unusual purchase, and
+        total subscription cost. Each alert has a type, severity (LOW to CRITICAL), title
+        and message.
+        """
         transactions = transactions or []
         subscription_analysis = subscription_analysis or {}
         anomaly_analysis = anomaly_analysis or {}
@@ -34,6 +46,8 @@ class AlertAgent:
         monthly_savings = (income - expense) / period_months if period_months > 0 else (income - expense)
 
         monthly_expenses = self._monthly_expense_stats(transactions)
+        # Rule 1 - budget exceeded: compare each month's expenses with the budget saved for that
+        # month. HIGH when the overspend is 20% or more of the budget, otherwise MEDIUM.
         for month, month_expense in monthly_expenses.items():
             budget = monthly_budget_map.get(month)
             if budget is None or budget <= 0:
@@ -46,6 +60,8 @@ class AlertAgent:
                     f"In {month}, your expenses were about RM{month_expense:.2f}, which is RM{over:.2f} above your RM{budget:.2f} budget.",
                 ))
 
+        # Rule 2 - savings pace: project the monthly savings over the goal period and warn when the
+        # total is below 10% of the average budget over the same period.
         configured_budgets = [value for month, value in monthly_budget_map.items() if value > 0]
         average_configured_budget = (sum(configured_budgets) / len(configured_budgets)) if configured_budgets else 0
         if goal_months > 0 and monthly_savings > 0 and average_configured_budget > 0:
@@ -57,6 +73,8 @@ class AlertAgent:
                     f"At about RM{monthly_savings:.2f} saved per month, you would accumulate roughly RM{projected:.2f} over your {goal_months}-month goal period. Your configured monthly budgets average about RM{average_configured_budget:.2f}; reducing discretionary spending could improve your savings pace.",
                 ))
 
+        # Rule 3 - students: warn when average monthly spending is above the monthly allowance in the
+        # profile.
         if occupation_type == "STUDENT" and monthly_allowance > 0 and monthly_expense > monthly_allowance:
             over = monthly_expense - monthly_allowance
             alerts.append(self._item(
@@ -64,6 +82,8 @@ class AlertAgent:
                 f"Your average monthly spending is about RM{monthly_expense:.2f}, exceeding your RM{monthly_allowance:.2f} allowance by RM{over:.2f}. Review discretionary spending first.",
             ))
 
+        # Rule 4 - employees: low-priority notice when the recorded monthly income is under 80% of the
+        # salary in the profile.
         if occupation_type == "EMPLOYEE" and monthly_salary > 0 and income > 0:
             recorded_monthly_income = income / period_months
             if recorded_monthly_income < monthly_salary * 0.80:
@@ -73,6 +93,7 @@ class AlertAgent:
                 ))
 
         if income > 0:
+            # Rule 5 - share of income spent: 70% or more is HIGH, 50% or more is MEDIUM.
             expense_ratio = expense / income
             if expense_ratio >= 0.70:
                 alerts.append(self._item(
@@ -85,6 +106,8 @@ class AlertAgent:
                     f"You are using about {expense_ratio * 100:.1f}% of your income for expenses. A little less discretionary spending could help you save more.",
                 ))
 
+            # Rule 6 - savings: spending that equals or exceeds income is CRITICAL, and savings below
+            # 10% of income is HIGH.
             savings_ratio = (income - expense) / income
             if savings_ratio <= 0:
                 alerts.append(self._item(
@@ -97,6 +120,8 @@ class AlertAgent:
                     f"Only about {savings_ratio * 100:.1f}% of your income remained after expenses. Consider setting aside a little more by reducing optional spending.",
                 ))
 
+        # Rule 7 - one alert for each unusual purchase found by the anomaly agent, keeping that
+        # agent's severity.
         anomalies = anomaly_analysis.get("anomalies") or []
         for anomaly in anomalies:
             merchant = self._text(anomaly.get("merchant"), "Unknown merchant")
@@ -113,6 +138,8 @@ class AlertAgent:
                 f"We noticed {merchant} for RM{amount:.2f}. {reason}",
             ))
 
+        # Rule 8 - subscriptions: severity depends on how much of the income they take (20% or more
+        # HIGH, 10% or more MEDIUM, otherwise LOW).
         monthly = self._number(subscription_analysis.get("estimatedMonthlySubscriptionCost"))
         count = int(self._number(subscription_analysis.get("subscriptionCount")))
         if count > 0 and monthly > 0:
@@ -140,6 +167,7 @@ class AlertAgent:
         }
 
     def _item(self, alert_type: str, severity: str, title: str, message: str) -> dict[str, Any]:
+        """Creates one unread alert dictionary."""
         return {
             "id": None,
             "type": alert_type,
@@ -152,6 +180,7 @@ class AlertAgent:
 
     @staticmethod
     def _monthly_budget_map(financial_profile: dict[str, Any]) -> dict[str, float]:
+        """Converts the profile's monthly budgets into a {YYYY-MM: amount} dictionary."""
         rows = financial_profile.get("monthlyBudgets") or []
         result: dict[str, float] = {}
         if isinstance(rows, list):
@@ -169,6 +198,7 @@ class AlertAgent:
 
     @staticmethod
     def _monthly_expense_stats(transactions: list[dict[str, Any]]) -> dict[str, float]:
+        """Adds up expenses for each month (YYYY-MM)."""
         result: dict[str, float] = {}
         for transaction in transactions:
             if str(transaction.get("type") or "").upper() != "EXPENSE":
@@ -181,11 +211,13 @@ class AlertAgent:
 
     @staticmethod
     def _analysis_months(transactions: list[dict[str, Any]]) -> int:
+        """Counts how many different months appear in the transactions (at least 1)."""
         dates = {str(t.get("transactionDate"))[:7] for t in transactions if t.get("transactionDate")}
         return max(len(dates), 1)
 
     @staticmethod
     def _amount(transaction: dict[str, Any]) -> float:
+        """Reads a transaction's amount as a number, or 0 when invalid."""
         try:
             return float(transaction.get("amount") or 0)
         except (TypeError, ValueError):
@@ -193,6 +225,7 @@ class AlertAgent:
 
     @staticmethod
     def _number(value: Any) -> float:
+        """Converts any value to a number, or 0 when it cannot be converted."""
         try:
             return float(value or 0)
         except (TypeError, ValueError):
@@ -200,14 +233,17 @@ class AlertAgent:
 
     @staticmethod
     def _type(transaction: dict[str, Any]) -> str:
+        """Returns the transaction type (INCOME or EXPENSE) in upper case."""
         return str(transaction.get("type") or "").upper().strip()
 
     @staticmethod
     def _category(transaction: dict[str, Any]) -> str:
+        """Returns the transaction category in upper case."""
         return str(transaction.get("category") or "").upper().strip()
 
     @staticmethod
     def _text(value: Any, fallback: str) -> str:
+        """Returns the trimmed text, or the fallback when it is empty."""
         text = str(value or "").strip()
         return text if text else fallback
 

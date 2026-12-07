@@ -20,6 +20,10 @@ public final class AiRestClientFactory {
     private AiRestClientFactory() {
     }
 
+    /**
+     * Builds a RestClient for the AI service with a 5 second connect timeout and a 120 second read
+     * timeout.
+     */
     @NonNull
     public static RestClient create(RestClient.Builder builder, String configuredUrl) {
         RestClient.Builder safeBuilder = Objects.requireNonNull(

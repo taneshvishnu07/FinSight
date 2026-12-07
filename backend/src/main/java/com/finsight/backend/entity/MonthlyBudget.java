@@ -6,6 +6,10 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import java.math.BigDecimal;
 
+/**
+ * A budget amount for one month (budgetMonth in year-month form, for example 2026-05) of a
+ * financial profile.
+ */
 @Getter @Setter @NoArgsConstructor
 @Entity @Table(name="monthly_budgets", uniqueConstraints=@UniqueConstraint(columnNames={"financial_profile_id","budget_month"}))
 public class MonthlyBudget extends BaseEntity {

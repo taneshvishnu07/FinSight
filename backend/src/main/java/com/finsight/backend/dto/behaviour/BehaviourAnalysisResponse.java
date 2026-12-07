@@ -8,6 +8,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response from the AI behaviour agent: transaction and expense counts and the spending clusters
+ * found with K-Means.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

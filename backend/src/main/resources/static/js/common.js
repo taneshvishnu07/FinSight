@@ -1,4 +1,7 @@
 /* FinSight File Notes: Provides shared frontend helpers, page shell rendering, navigation, and utility functions. */
+/** Formats a number as Malaysian ringgit (for example RM1,234.50). Returns RM0.00 for empty or invalid
+ * values.
+ */
 function money(value, currency = "MYR") {
   const symbols = { MYR: "RM", USD: "$", SGD: "S$" };
   return `${symbols[currency] || currency + " "}${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -6,6 +9,9 @@ function money(value, currency = "MYR") {
 
 // Turns internal enum values into readable labels: NEEDS_ATTENTION -> "Needs Attention", TRAVEL -> "Travel".
 // Text that is not an ALL-CAPS value (e.g. a category the user typed) is returned unchanged.
+/** Turns an enum value into readable text: NEEDS_ATTENTION becomes Needs Attention. Text that is not
+ * ALL CAPS (for example a category the user typed) is returned unchanged.
+ */
 function prettyLabel(value) {
   const text = String(value ?? "");
   if (!/^[A-Z][A-Z0-9]*(?:[_ ][A-Z0-9]+)*$/.test(text)) return text;
@@ -13,15 +19,23 @@ function prettyLabel(value) {
 }
 
 // Same idea for sentences that contain enum values (e.g. "...health as NEEDS_ATTENTION with...").
+/** Matches enum words inside a sentence so prettyText can rewrite them. */
 const ENUM_TOKENS = /\b(?:[A-Z]{2,}(?:_[A-Z]+)+|FOOD|GROCERIES|TRANSPORTATION|HOUSING|UTILITIES|HEALTHCARE|ENTERTAINMENT|SHOPPING|EDUCATION|SUBSCRIPTION|TRAVEL|FINANCIAL|INVESTMENT|SALARY|OTHER|EXCELLENT|GOOD|FAIR|MONTHLY|WEEKLY|YEARLY|ANNUALLY|DAILY|QUARTERLY)\b/g;
+/** Same as prettyLabel but for whole sentences that may contain enum values. */
 function prettyText(value) {
   return String(value ?? "").replace(ENUM_TOKENS, token => prettyLabel(token));
 }
 
+/** Escapes text before it is placed into HTML, which prevents injected markup (XSS). Use it for every
+ * value that comes from the server or the user.
+ */
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;" }[char]));
 }
 
+/** Shows a message under a form. The third argument decides the colour: true is green (success), "info"
+ * is black (in progress) and anything else is red (error).
+ */
 function setMessage(element, message, success = false) {
   if (!element) return;
   element.textContent = message || "";
@@ -29,12 +43,16 @@ function setMessage(element, message, success = false) {
   element.className = `form-message ${success === true ? "success" : success === "info" ? "info" : ""}`;
 }
 
+/** Returns the logged-in user's details saved in localStorage at login. */
 function currentUser() {
   try { return JSON.parse(localStorage.getItem("finsight_user") || "{}"); } catch { return {}; }
 }
 
 function saveUser(user) { localStorage.setItem("finsight_user", JSON.stringify(user || {})); }
 
+/** Signs the user out: removes the token and every cached value (analysis, alerts, guide progress) and
+ * returns to the landing page.
+ */
 function logout() {
   clearToken();
   localStorage.removeItem("finsight_user");
@@ -52,11 +70,13 @@ function logout() {
   location.href = "index.html";
 }
 
+/** Sends the visitor to the login page when there is no token. Returns true when the user is signed in. */
 function requireAuth() {
   if (!getToken()) { location.href = "login.html"; return false; }
   return true;
 }
 
+/** Short helpers for document.querySelector and querySelectorAll (qsa returns a real array). */
 function qs(selector) { return document.querySelector(selector); }
 function qsa(selector) { return [...document.querySelectorAll(selector)]; }
 
@@ -77,6 +97,9 @@ document.addEventListener("wheel", event => {
 }, { passive: false });
 
 
+/** Analysis state is stored in localStorage so every page knows when the pipeline is running and can
+ * show a waiting message instead of incomplete results.
+ */
 function isAnalysisRunning() {
   return localStorage.getItem("finsight_analysis_running") === "true";
 }
@@ -96,6 +119,7 @@ function showAnalysisPending(elementId, message = "Analysis is still running. Re
   if (el) el.innerHTML = `<p class="muted">${esc(message)}</p>`;
 }
 
+/** Hides the page content and shows a message that the analysis is still running. */
 function showAnalysisPendingPage(message = "Analysis is still running. Please wait until all analysis stages are completed.") {
   const main = document.querySelector(".app-main");
   if (!main) return;
@@ -115,6 +139,9 @@ function latestUploadIdFromStorage() {
   return id ? Number(id) : null;
 }
 
+/** Finds the id of the user's latest upload, using the cached value first and the uploads API
+ * otherwise.
+ */
 async function resolveLatestUploadId() {
   const cached = latestUploadIdFromStorage();
   if (cached) return cached;
@@ -140,6 +167,9 @@ function formatDateTime(value) {
   return date.toLocaleString(undefined, { day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit" });
 }
 
+/** Draws the sidebar shared by every page. Until the profile is complete only the Complete Profile link
+ * is shown, which is how the app makes new users fill in their profile first.
+ */
 function renderShell(profileCompleted = true) {
   const mount = qs("#appShell");
   if (!mount) return;
@@ -164,6 +194,10 @@ function renderShell(profileCompleted = true) {
   if (!qs("#userGuideMount")) { const el=document.createElement("div"); el.id="userGuideMount"; document.body.appendChild(el); }
 }
 
+/** Runs on every app page. It requires login, then checks that the financial profile exists (a result
+ * cached for 5 minutes is reused). Users without a profile are sent to profile.html. The backend still
+ * checks authentication on every API call.
+ */
 async function enforceProfileGate() {
   const page = location.pathname.split("/").pop() || "dashboard.html";
   if (!document.body.classList.contains("app-page")) return;

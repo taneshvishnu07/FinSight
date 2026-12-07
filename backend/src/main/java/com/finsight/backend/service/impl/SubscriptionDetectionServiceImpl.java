@@ -17,6 +17,9 @@ import com.finsight.backend.service.SubscriptionDetectionService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Detects recurring payments by sending the user's transactions to the AI subscription agent.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -26,6 +29,9 @@ public class SubscriptionDetectionServiceImpl implements SubscriptionDetectionSe
     private final UserRepository userRepository;
     private final AiSubscriptionClient aiSubscriptionClient;
 
+    /**
+     * Returns the detected subscriptions with their monthly and yearly cost.
+     */
     @Override
     public SubscriptionDetectionResponse detectSubscriptions() {
         User user = getAuthenticatedUser();
@@ -36,6 +42,10 @@ public class SubscriptionDetectionServiceImpl implements SubscriptionDetectionSe
         return aiSubscriptionClient.detect(transactions);
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {

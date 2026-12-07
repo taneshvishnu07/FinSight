@@ -1,3 +1,9 @@
+"""
+Transaction classification agent. Hybrid strategy: exact description rules first, then
+keyword rules, then a trained TF-IDF + Logistic Regression model for descriptions it has not
+seen. The model is stored in models/transaction_classifier.joblib.
+"""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -30,6 +36,7 @@ class TransactionClassifier:
     wording used by a user's transaction file.
     """
 
+    # Maps the category names used in the training dataset to FinSight's own categories.
     MODEL_TO_FINSIGHT_CATEGORY = {
         "ALCOHOL & BARS": "ENTERTAINMENT",
         "AUTO INSURANCE": "FINANCIAL",
@@ -57,6 +64,8 @@ class TransactionClassifier:
     # These rules are deliberately ordered from most specific to broadest.
     # Spotify and other subscriptions MUST be classified as SUBSCRIPTION.
     # Dataset-specific aliases are included in the main rules below.
+    # High-confidence keyword rules as (category, confidence, keywords). The first rule whose keyword
+    # appears in the description wins.
     DESCRIPTION_RULES = (
         (
             "SUBSCRIPTION",
@@ -316,6 +325,8 @@ class TransactionClassifier:
         ),
     )
 
+    # Descriptions that always map to one category, such as the ones in the demo files. They are
+    # checked before the keyword rules.
     EXACT_DESCRIPTION_CATEGORIES = {
         "MONTHLY ALLOWANCE": "OTHER",
         "SCHOLARSHIP PAYMENT": "OTHER",
@@ -353,12 +364,19 @@ class TransactionClassifier:
     }
 
     def __init__(self) -> None:
+        """
+        Sets the path of the saved model. The model is loaded the first time it is needed.
+        """
         self.base_path = Path(__file__).resolve().parent.parent.parent
         self.model_path = self.base_path / "models" / "transaction_classifier.joblib"
         self.model: Pipeline | None = None
 
     @staticmethod
     def create_model() -> Pipeline:
+        """
+        Creates the scikit-learn pipeline: TF-IDF text features (single words and word
+        pairs) followed by Logistic Regression.
+        """
         return Pipeline(
             steps=[
                 (
@@ -382,6 +400,11 @@ class TransactionClassifier:
         )
 
     def train(self, dataframe: pd.DataFrame) -> dict:
+        """
+        Trains the pipeline on a dataset with Description and Category columns, uses 20% for
+        testing when there is enough data, saves the model with joblib and returns the
+        training summary.
+        """
         if dataframe is None:
             raise ValueError("Training dataframe cannot be None.")
         if dataframe.empty:
@@ -460,6 +483,7 @@ class TransactionClassifier:
         }
 
     def load_model(self) -> Pipeline:
+        """Loads the saved model from disk and checks it is a valid pipeline."""
         if not self.model_path.exists():
             raise FileNotFoundError(
                 "Trained transaction classification model not found at: "
@@ -476,6 +500,7 @@ class TransactionClassifier:
         return loaded_model
 
     def get_model(self) -> Pipeline:
+        """Returns the loaded model, loading it first when needed."""
         if self.model is None:
             self.load_model()
         if self.model is None:
@@ -486,6 +511,10 @@ class TransactionClassifier:
 
     @classmethod
     def _rule_classify(cls, description: str) -> tuple[str, float] | None:
+        """
+        Checks the keyword rules and returns (category, confidence) for the first match, or
+        None.
+        """
         normalized = " ".join(str(description).strip().upper().split())
         if not normalized:
             return None
@@ -499,10 +528,18 @@ class TransactionClassifier:
 
     @classmethod
     def map_model_category(cls, model_category: str) -> str:
+        """
+        Converts a category from the training dataset into a FinSight category, or OTHER
+        when unknown.
+        """
         normalized = str(model_category).strip().upper()
         return cls.MODEL_TO_FINSIGHT_CATEGORY.get(normalized, "OTHER")
 
     def classify_one(self, description: str) -> dict[str, Any]:
+        """
+        Classifies one description. Order: exact description match, keyword rule, then the
+        trained model. The result says which source was used.
+        """
         normalized = " ".join(str(description or "").strip().upper().split())
         if not normalized:
             raise ValueError("Transaction description cannot be empty.")
@@ -542,6 +579,9 @@ class TransactionClassifier:
         }
 
     def classify(self, transactions: list[dict[str, Any]]) -> dict[str, Any]:
+        """
+        Classifies every transaction in the list and returns the categories with confidence.
+        """
         if transactions is None:
             transactions = []
 

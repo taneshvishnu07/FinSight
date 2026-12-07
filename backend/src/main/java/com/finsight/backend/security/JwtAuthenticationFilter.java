@@ -20,6 +20,10 @@ import org.springframework.stereotype.Component;
 
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Runs on every request. Reads the Authorization: Bearer token, validates it and marks the request
+ * as authenticated.
+ */
 @Component
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -28,6 +32,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final CustomUserDetailsService userDetailsService;
 
+    /**
+     * Skips requests without a token. For a valid token it loads the user and stores the
+     * authentication in the security context.
+     */
     @Override
     protected void doFilterInternal(
             @NonNull HttpServletRequest request,

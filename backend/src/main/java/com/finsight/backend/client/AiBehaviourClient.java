@@ -16,6 +16,9 @@ import org.springframework.web.client.RestClient;
 import com.finsight.backend.dto.behaviour.BehaviourAnalysisResponse;
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * HTTP client for the AI service spending-behaviour endpoint.
+ */
 @Component
 public class AiBehaviourClient {
 
@@ -27,6 +30,9 @@ public class AiBehaviourClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends the transactions and returns the behaviour analysis.
+     */
     public BehaviourAnalysisResponse analyse(List<Transaction> transactions) {
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("transactions", buildTransactionPayload(transactions));
@@ -46,6 +52,9 @@ public class AiBehaviourClient {
         return response;
     }
 
+    /**
+     * Converts Transaction entities into the JSON format expected by the AI service.
+     */
     private List<Map<String, Object>> buildTransactionPayload(List<Transaction> transactions) {
         List<Map<String, Object>> payload = new ArrayList<>();
 

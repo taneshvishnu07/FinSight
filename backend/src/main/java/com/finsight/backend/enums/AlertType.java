@@ -1,5 +1,8 @@
 package com.finsight.backend.enums;
 
+/**
+ * Kind of alert, such as budget, subscription or unusual spending.
+ */
 public enum AlertType {
 
     BUDGET,

@@ -1,15 +1,20 @@
 spring:
 
   datasource:
+    # Local MySQL database. It is created automatically if it does not exist.
     url: jdbc:mysql://localhost:3306/finsight?createDatabaseIfNotExist=true&serverTimezone=Asia/Kuala_Lumpur
+    # The database login comes from environment variables, so it is never stored in this file.
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: com.mysql.cj.jdbc.Driver
 
   jpa:
     hibernate:
+      # Hibernate creates and updates the tables automatically while developing. Production uses
+      # validate.
       ddl-auto: update
 
+    # Prints every SQL statement to the console. Useful for debugging, development only.
     show-sql: true
 
     properties:
@@ -19,22 +24,29 @@ spring:
 
   servlet:
     multipart:
+      # CSV uploads are limited to 10 MB (the upload code checks this as well).
       max-file-size: 10MB
       max-request-size: 10MB
 
 
 server:
+  # The web pages and the API are served on this port.
   port: 8080
 
 
 jwt:
-  secret: ${JWT_SECRET}
-  expiration: ${JWT_EXPIRATION:86400000}
+  # Key used to sign JWT tokens (Base64). This value is for local development only. In any shared or
+  # deployed environment use your own secret from the JWT_SECRET environment variable, as application-
+  # prod.yml does.
+  secret: CesZY9uCOlHKy2mFYqYMBIfAv1wF+9E8+oMlAgoyXxM=
+  # Token lifetime in milliseconds (24 hours).
+  expiration: 86400000
 
 
 logging:
   level:
 
+    # Detailed security logs for development. Lower this in production.
     org.springframework.security: DEBUG
 
     org.hibernate.SQL: DEBUG

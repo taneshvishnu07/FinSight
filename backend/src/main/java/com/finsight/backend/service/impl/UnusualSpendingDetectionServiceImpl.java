@@ -22,6 +22,9 @@ import com.finsight.backend.service.UnusualSpendingDetectionService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Finds unusual transactions in an upload by calling the AI anomaly agent (Isolation Forest).
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -33,6 +36,10 @@ public class UnusualSpendingDetectionServiceImpl implements UnusualSpendingDetec
     private final UploadHistoryRepository uploadHistoryRepository;
     private final AiAnomalyClient aiAnomalyClient;
 
+    /**
+     * Sends the upload's transactions to the AI service and returns the unusual ones with a
+     * severity and reason.
+     */
     @Override
     public AnomalyDetectionResponse detectAnomalies(Long uploadHistoryId) {
         Objects.requireNonNull(uploadHistoryId, "Upload history ID must not be null.");
@@ -55,6 +62,10 @@ public class UnusualSpendingDetectionServiceImpl implements UnusualSpendingDetec
         return response;
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {
@@ -64,6 +75,10 @@ public class UnusualSpendingDetectionServiceImpl implements UnusualSpendingDetec
                 .orElseThrow(() -> new IllegalStateException("Authenticated user was not found."));
     }
 
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(User user) {
         return financialProfileRepository.findByUser(user)
                 .orElseThrow(() -> new IllegalStateException("Financial profile was not found."));

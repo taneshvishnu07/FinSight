@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * One alert shown in the alerts list: type, severity, title, message and whether it has been read.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

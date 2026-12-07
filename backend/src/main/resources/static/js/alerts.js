@@ -1,12 +1,19 @@
 /* FinSight File Notes: Loads alerts and controls the persistent alert popup shown across the application. */
+/** Alert helpers shared by the Alerts page and the popup that appears on every page. Alerts are created
+ * on the server during the analysis, and this file only displays them.
+ */
 window.FinSightAlerts={
  // Sort order: CRITICAL, HIGH, MEDIUM, LOW; newest first within the same level.
+ /** Sort order: CRITICAL, HIGH, MEDIUM, LOW, with the newest first inside the same level. */
  bySeverity(a,b){
    const rank={CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
    const r=x=>rank[String(x?.severity||"LOW").toUpperCase()]??4;
    return r(a)-r(b)||(new Date(b?.createdAt||0)-new Date(a?.createdAt||0))||0;
  },
  // Maps an alert to the page where the user can act on it.
+ /** Chooses the page the alert's action button opens (for example unusual spending alerts open the
+  * Unusual Transactions page).
+  */
  actionFor(x){
    const type=String(x?.type||"").toUpperCase(),title=String(x?.title||"").toLowerCase();
    if(type==="UNUSUAL_SPENDING"||title.includes("unusual"))return {href:"unusual-spending.html",label:"Review transactions",icon:"bi-exclamation-triangle"};
@@ -20,12 +27,16 @@ window.FinSightAlerts={
  saveDismissed(s){localStorage.setItem("finsight_dismissed_alert_ids",JSON.stringify([...s].slice(-300)));},
  getDismissedAnalyses(){try{return new Set(JSON.parse(localStorage.getItem("finsight_dismissed_robot_analyses")||"[]").map(String));}catch{return new Set();}},
  saveDismissedAnalysis(id){if(id==null)return;const s=this.getDismissedAnalyses();s.add(String(id));localStorage.setItem("finsight_dismissed_robot_analyses",JSON.stringify([...s].slice(-100)));},
+ /** Loads the alerts of an upload (the latest upload when none is given). Returns an empty list while an analysis is running. */
  async get(uploadId){
    if(isAnalysisRunning())return {alerts:[],unreadCount:0};
    const id=uploadId||await resolveLatestUploadId();
    if(!id)return {alerts:[],unreadCount:0};
    return API.getAlerts(id);
  },
+ /** Shows the alert popup (the assistant) on app pages when there are alerts the user has not
+  * dismissed.
+  */
  async showOnDashboard(){
    const appPages=["dashboard.html","transactions.html","report.html","subscriptions.html","unusual-spending.html","recommendations.html","alerts.html"];
    const currentPage=location.pathname.split("/").pop()||"dashboard.html";
@@ -79,6 +90,7 @@ window.FinSightAlerts={
      qs("#viewRobotAlerts")?.addEventListener("click",()=>dismiss());
    }catch(e){console.warn("Alert popup",e);}
  },
+ /** Draws the Alerts page: sorted alerts, action buttons and the Mark read buttons. */
  async initPage(){
    const mount=qs("#alertPageList");
    if(!mount)return;

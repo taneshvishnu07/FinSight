@@ -5,6 +5,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Request body to change a password (current and new password).
+ */
 @Getter
 @Setter
 public class ChangePasswordRequest {

@@ -1,3 +1,5 @@
+"""Unit tests for the AI agents. Run from backend/ai-service with: python -m pytest tests"""
+
 import sys
 from pathlib import Path
 
@@ -17,6 +19,7 @@ TRANSACTIONS = [
 
 
 def test_behaviour_agent():
+    """Three expenses totalling 2100 are counted correctly and grouped into three clusters."""
     result = behaviour_analyzer.analyze(TRANSACTIONS)
     assert result["status"] == "SUCCESS"
     assert result["expenseCount"] == 3
@@ -25,6 +28,7 @@ def test_behaviour_agent():
 
 
 def test_forecast_agent():
+    """Three months of history use the hybrid Random Forest model and return one non-negative forecast month."""
     result = expense_forecaster.forecast(TRANSACTIONS, 1)
     assert result["status"] == "SUCCESS"
     assert result["model"] == "HYBRID_RANDOM_FOREST_TREND"
@@ -34,6 +38,7 @@ def test_forecast_agent():
 
 
 def test_forecast_changes_with_clear_upward_trend():
+    """With steadily rising spending the forecast keeps rising month after month, and each prediction stays between its lower and upper bound."""
     result = expense_forecaster.forecast(
         [
             {"transactionDate": "2026-05-01", "amount": 566.95, "type": "EXPENSE"},
@@ -52,6 +57,7 @@ def test_forecast_changes_with_clear_upward_trend():
 
 
 def test_unusual_spending_agent():
+    """A RM600 laptop purchase among small expenses is reported as unusual."""
     transactions = [
         {"id": 1, "transactionDate": "2026-04-01T00:00:00", "description": "Groceries", "amount": 100, "type": "EXPENSE", "category": "FOOD"},
         {"id": 2, "transactionDate": "2026-05-01T00:00:00", "description": "Groceries", "amount": 120, "type": "EXPENSE", "category": "FOOD"},
@@ -64,6 +70,7 @@ def test_unusual_spending_agent():
 
 
 def test_subscription_agent():
+    """Three monthly Netflix payments of RM55 are detected as one subscription costing RM55 a month."""
     transactions = [
         {"id": 1, "transactionDate": "2026-01-05T00:00:00", "description": "Netflix", "amount": 55, "type": "EXPENSE", "category": "SUBSCRIPTION"},
         {"id": 2, "transactionDate": "2026-02-05T00:00:00", "description": "Netflix", "amount": 55, "type": "EXPENSE", "category": "SUBSCRIPTION"},
@@ -76,6 +83,7 @@ def test_subscription_agent():
 
 
 def test_subscription_agent_excludes_recurring_everyday_expenses():
+    """Monthly fuel payments are recurring but are not treated as a subscription."""
     transactions = [
         {"id": 1, "transactionDate": "2026-05-25T00:00:00", "description": "Fuel", "amount": 84, "type": "EXPENSE", "category": "TRANSPORTATION"},
         {"id": 2, "transactionDate": "2026-06-25T00:00:00", "description": "Fuel", "amount": 85, "type": "EXPENSE", "category": "TRANSPORTATION"},
@@ -90,6 +98,7 @@ def test_subscription_agent_excludes_recurring_everyday_expenses():
 
 
 def test_transaction_classifier_uses_high_confidence_description_rules():
+    """Known descriptions (Spotify, coffee, salary, fuel and others) get the expected categories from the high-confidence rules."""
     from app.classification.transaction_classifier import transaction_classifier
 
     transactions = [
@@ -123,6 +132,7 @@ def test_transaction_classifier_uses_high_confidence_description_rules():
 
 
 def test_transaction_classifier_uses_high_confidence_rules_for_known_descriptions():
+    """Same check using the exact-description rules: known descriptions keep the expected categories."""
     from app.classification.transaction_classifier import transaction_classifier
 
     transactions = [

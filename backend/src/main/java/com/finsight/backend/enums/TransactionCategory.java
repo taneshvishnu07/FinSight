@@ -1,5 +1,9 @@
 package com.finsight.backend.enums;
 
+/**
+ * The spending and income categories used across the system (food, housing, travel, salary and
+ * others).
+ */
 public enum TransactionCategory {
 
     FOOD,

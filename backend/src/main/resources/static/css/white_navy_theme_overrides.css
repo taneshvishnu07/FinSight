@@ -1,3 +1,4 @@
+/* NOTE: this file is not linked from any HTML page at the moment. The pages load css/style.css and css/responsive.css only. Link it from the page head if you want to use these rules. */
 /* FinSight white-content / navy-header theme.
    White is used for reading surfaces; navy is reserved for navigation,
    page headers and primary actions. The doughnut chart keeps category colours. */

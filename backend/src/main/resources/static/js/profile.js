@@ -1,4 +1,7 @@
 /* FinSight File Notes: Loads and saves the financial profile and month-specific budgets and handles occupation-specific form fields. */
+/** Profile page. Loads the saved profile and monthly budgets, shows the fields for the chosen
+ * occupation, validates the form and saves it. This is the first page a new user sees.
+ */
 document.addEventListener("DOMContentLoaded", async () => {
   const form = qs("#profileForm");
   if (!form) return;
@@ -19,6 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const studentRequired = ["#institution", "#course", "#studyYear", "#monthlyAllowance"];
   const employeeRequired = ["#occupation", "#companyName", "#monthlySalary"];
 
+  /** Turns the required attribute on or off for a group of fields. */
   function setRequired(selectors, required) {
     selectors.forEach(selector => {
       const element = qs(selector);
@@ -26,6 +30,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  /** Shows the student, employee or other fields that match the selected occupation, and makes only
+   * those fields required.
+   */
   function updateOccupationFields() {
     const type = occupation?.value || "";
     const student = type === "STUDENT";
@@ -46,6 +53,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     setRequired(employeeRequired, employee);
   }
 
+  /** Fills the budget year drop-down. */
   function populateBudgetYears() {
     if (!budgetYear || budgetYear.options.length) return;
     const currentYear = new Date().getFullYear();
@@ -58,6 +66,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     budgetYear.value = String(currentYear);
   }
 
+  /** Budgets must be whole numbers, so this blocks decimals and ignores the mouse wheel. */
   function attachWholeNumberBehavior(input) {
     input.addEventListener("input", () => {
       input.value = input.value.replace(/\D+/g, "");
@@ -65,6 +74,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     input.addEventListener("wheel", event => event.preventDefault(), { passive: false });
   }
 
+  /** Draws the 12 monthly budget inputs for the selected year and fills in saved values. */
   function renderBudgetFields(existingBudgets = []) {
     if (!budgetFields || !budgetYear) return;
     const year = Number(budgetYear.value);
@@ -89,6 +99,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     budgetFields.querySelectorAll(".monthly-budget-input").forEach(attachWholeNumberBehavior);
   }
 
+  /** Reads the budget inputs into a list of { budgetMonth: 'YYYY-MM', amount } rows. */
   function collectMonthlyBudgetRows() {
     if (!budgetFields) return [];
     return [...budgetFields.querySelectorAll(".monthly-budget-input")]
@@ -99,6 +110,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }));
   }
 
+  /** Checks that every budget is a whole number that is not negative. */
   function validateMonthlyBudgetRows(rows) {
     if (rows.some(row => !Number.isInteger(row.amount) || row.amount < 0)) {
       setMessage(budgetMessage, "Monthly budgets must be whole numbers equal to or greater than zero.");
@@ -107,6 +119,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return true;
   }
 
+  /** Loads the saved budgets from the backend. */
   async function loadExistingBudgets() {
     if (!profileExists) return [];
     try {
@@ -118,6 +131,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  /** Loads the saved profile. If none exists yet, the page stays in first-time setup mode. */
   async function loadProfile() {
     try {
       const data = await API.getProfile();
@@ -167,6 +181,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   await loadProfile();
   updateOccupationFields();
 
+  /**
+   * Saves the profile together with its monthly budgets: create the first time, update afterwards.
+   * After the first save the dashboard opens and shows the welcome popup for the User Guide.
+   */
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (!form.checkValidity()) {

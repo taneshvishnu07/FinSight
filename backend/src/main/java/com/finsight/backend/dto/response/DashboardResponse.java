@@ -5,6 +5,9 @@ import java.math.BigDecimal;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Summary figures for the dashboard (totals and counts).
+ */
 @Getter
 @Setter
 public class DashboardResponse {

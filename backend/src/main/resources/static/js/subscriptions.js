@@ -1,4 +1,8 @@
 /* Displays recurring costs and calculates potential savings from services users no longer use. */
+/** Recurring Payments page. Lists the detected subscriptions with their monthly and yearly cost. The
+ * user can tick services they no longer use, and the potential savings are added up (the ticks are
+ * remembered in localStorage).
+ */
 document.addEventListener("DOMContentLoaded", async () => {
   try {
     if (isAnalysisRunning()) { showAnalysisPendingPage(); return; }
@@ -7,6 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     qs("#subscriptionCount").textContent = d.subscriptionCount ?? list.length;
     qs("#monthlyCost").textContent = money(d.estimatedMonthlySubscriptionCost);
     qs("#yearlyCost").textContent = money(d.estimatedYearlySubscriptionCost);
+    /** localStorage key that remembers which services the user marked as no longer used. */
     const storageKey = "finsight_subscription_review_v1";
     let review = {};
     try { review = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) { review = {}; }

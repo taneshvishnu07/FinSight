@@ -12,6 +12,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response containing one transaction.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

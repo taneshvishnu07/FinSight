@@ -9,6 +9,9 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Response containing the saved financial profile.
+ */
 @Getter
 @AllArgsConstructor
 public class FinancialProfileResponse {

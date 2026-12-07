@@ -1,4 +1,7 @@
 /* FinSight File Notes: Loads transactions and manages monthly grouping and expand/collapse behaviour. */
+/** Transactions page: CSV upload with validation in the browser, then the list of the user's
+ * transactions grouped by month.
+ */
 document.addEventListener("DOMContentLoaded", async () => {
   const input = qs("#fileInput");
   const zone = qs("#dropZone");
@@ -8,6 +11,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const uploadButton = qs("#uploadButton");
   let selectedValidation = null;
 
+  /** Updates one validation row (format, columns, months) with a valid, invalid or pending state. */
   function setValidation(id, state, text) {
     const row = qs(`#${id}`);
     if (!row) return;
@@ -18,6 +22,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (strong) strong.textContent = text;
   }
 
+  /** Splits one CSV line into values and handles quoted values that contain commas. */
   function parseCsvLine(line) {
     const values = [];
     let current = "";
@@ -39,14 +44,17 @@ document.addEventListener("DOMContentLoaded", async () => {
     return values;
   }
 
+  /** Lower-cases a header and removes spaces and symbols so different spellings match. */
   function normalizeHeader(value) {
     return String(value || "").trim().toLowerCase().replace(/\s+/g, "_");
   }
 
+  /** True when one of the accepted header names exists. */
   function hasColumn(headers, aliases) {
     return aliases.some(alias => headers.includes(alias));
   }
 
+  /** Reads a date in the supported formats, or returns null. */
   function parseDate(value) {
     const text = String(value || "").trim();
     if (!text) return null;
@@ -64,6 +72,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  /** Checks the chosen file before upload: it must be a .csv, have the Date, Description and Amount
+   * columns, and cover at least three calendar months. The Upload button is enabled only when all
+   * checks pass. The backend repeats these checks.
+   */
   async function validateFile(file) {
     selectedValidation = null;
     validation?.classList.remove("hidden");
@@ -154,6 +166,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   }
 
+  /** Shows the chosen file name and starts validation. */
   async function selectFile(file) {
     selected.textContent = file ? file.name : "No file selected";
     await validateFile(file);
@@ -204,6 +217,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return `finsight_transaction_collapse_state_${user.email || user.id || "current-user"}`;
   })();
 
+  /** Remembers which month groups the user collapsed, so the choice survives a page reload. */
   function loadTransactionGroupState() {
     try { return JSON.parse(localStorage.getItem(transactionStateKey) || "{}"); } catch { return {}; }
   }
@@ -212,6 +226,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     localStorage.setItem(transactionStateKey, JSON.stringify(state || {}));
   }
 
+  /** Applies the saved expanded or collapsed state to every month group. */
   function applyTransactionGroupState() {
     const state = loadTransactionGroupState();
     qsa(".transaction-group-toggle").forEach(button => {

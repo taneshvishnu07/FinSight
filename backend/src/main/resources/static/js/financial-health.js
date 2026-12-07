@@ -1,5 +1,11 @@
 /* Shared financial-health and insight presentation for Dashboard and Financial Report. */
+/** Shared code for the health overview and the priority insights, used by both the Dashboard and the
+ * Financial Report so the two pages always show the same figures.
+ */
 window.FinSightHealth = (() => {
+  /** Maps the backend status (EXCELLENT, GOOD, FAIR, NEEDS_ATTENTION) to the label, icon and tone used
+   * by the badge.
+   */
   const statusMeta = status => {
     const key = String(status || '').toUpperCase();
     if (key === 'EXCELLENT' || key === 'GOOD') return {label:key === 'EXCELLENT' ? 'Excellent' : 'Good', tone:'good', icon:'bi-check-circle-fill'};
@@ -9,6 +15,9 @@ window.FinSightHealth = (() => {
   const moneyValue = value => typeof money === 'function' ? money(value) : `RM${Number(value || 0).toFixed(2)}`;
   const safe = value => typeof esc === 'function' ? esc(value) : String(value ?? '');
 
+  /** Draws the health card: score ring, status badge, summary sentence, savings figures and the reasons
+   * behind the score.
+   */
   function renderHealth(targetId, data, analysis) {
     const target = document.getElementById(targetId);
     if (!target) return;
@@ -48,6 +57,10 @@ window.FinSightHealth = (() => {
       </div>`;
   }
 
+  /** Builds the priority insight cards from the insight list and the analysis (unusual spending,
+   * recurring payments and so on). Both the priority cards and the Key Insights list use it, which
+   * keeps them consistent.
+   */
   function buildCards(data, analysis) {
     const all = Array.isArray(data?.insights) ? data.insights : [];
     const findInsight = kind => all.find(item => {
@@ -86,6 +99,9 @@ window.FinSightHealth = (() => {
     return cards;
   }
 
+  /** Draws the priority insight cards, each with a Critical, High, Medium or Low label and a link to
+   * the page where the user can act.
+   */
   function renderPriority(targetId, data, analysis) {
     const target = document.getElementById(targetId);
     if (!target) return;
@@ -110,6 +126,9 @@ window.FinSightHealth = (() => {
 
   // Key Insights: built from the same data as Priority Insights and the health score,
   // so the Dashboard and the Financial Report always tell the same story.
+  /** Draws the Key Insights list on the Financial Report from the same data as the priority cards and
+   * the health score.
+   */
   function renderKeyInsights(targetId, data, analysis) {
     const target = document.getElementById(targetId);
     if (!target) return;

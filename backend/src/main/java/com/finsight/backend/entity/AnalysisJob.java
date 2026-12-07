@@ -14,6 +14,10 @@ import java.time.LocalDateTime;
 @Setter
 @NoArgsConstructor
 
+/**
+ * Tracks one run of the analysis pipeline for an upload (status, start and end time, and any error
+ * message).
+ */
 @Entity
 @Table(name = "analysis_jobs")
 public class AnalysisJob extends BaseEntity {

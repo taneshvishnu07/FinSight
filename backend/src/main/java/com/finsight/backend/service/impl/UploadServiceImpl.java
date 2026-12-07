@@ -45,6 +45,10 @@ import com.finsight.backend.service.UploadService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Handles CSV uploads. It checks the file, reads and validates every row, requires at least three
+ * months of data, saves the transactions and records the upload in the upload history.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -67,6 +71,10 @@ private final UserRepository userRepository;
 // UPLOAD TRANSACTIONS
 // ============================================================
 
+/**
+ * Main upload flow: validate the file, parse the rows, create the upload history, save the
+ * transactions and mark the upload completed.
+ */
 @Override
 public UploadResponse uploadTransactions(
         MultipartFile file) {
@@ -259,6 +267,9 @@ public UploadResponse uploadTransactions(
 // GET MY UPLOADS
 // ============================================================
 
+/**
+ * Lists the logged-in user's uploads, newest first.
+ */
 @Override
 @Transactional(readOnly = true)
 public List<UploadResponse> getMyUploads() {
@@ -297,6 +308,9 @@ public List<UploadResponse> getMyUploads() {
 // GET ONE UPLOAD
 // ============================================================
 
+/**
+ * Returns one upload that belongs to the user.
+ */
 @Override
 @Transactional(readOnly = true)
 public UploadResponse getUploadById(
@@ -388,6 +402,9 @@ public List<TransactionResponse>
 // VALIDATE FILE
 // ============================================================
 
+/**
+ * Rejects empty files, files over 10 MB and files that are not .csv.
+ */
 private void validateFile(
         MultipartFile file) {
 
@@ -428,6 +445,10 @@ private void validateFile(
 // PARSE CSV
 // ============================================================
 
+/**
+ * Reads the CSV text into rows. Header names are matched flexibly, Date, Description and Amount
+ * are required, and Type, Category and Payment Method are optional.
+ */
 private List<CsvTransactionRow> parseCsv(
         MultipartFile file)
         throws IOException {
@@ -750,6 +771,9 @@ private List<CsvTransactionRow> parseCsv(
 // CHECK WHETHER ALL CSV VALUES ARE BLANK
 // ============================================================
 
+/**
+ * True when every value in a CSV row is empty, so blank lines can be skipped.
+ */
 private boolean allValuesBlank(
         List<String> values) {
 
@@ -778,6 +802,9 @@ private boolean allValuesBlank(
 // VALIDATE ROWS
 // ============================================================
 
+/**
+ * Throws an error when the file has no transaction rows.
+ */
 private void validateRows(
         List<CsvTransactionRow> rows) {
 
@@ -795,6 +822,10 @@ private void validateRows(
 // REQUIRE MINIMUM 3 MONTHS
 // ============================================================
 
+/**
+ * Requires transactions from at least three different calendar months, because subscription and
+ * trend detection need repeated data.
+ */
 private void validateMinimumThreeMonths(
         List<CsvTransactionRow> rows) {
 
@@ -878,6 +909,10 @@ private void validateMinimumThreeMonths(
 // PARSE DATE
 // ============================================================
 
+/**
+ * Reads a date written in one of the supported formats (for example yyyy-MM-dd, dd/MM/yyyy or
+ * MM/dd/yyyy).
+ */
 private LocalDate parseDate(
         String value) {
 
@@ -948,6 +983,10 @@ private LocalDate parseDate(
 // PARSE AMOUNT
 // ============================================================
 
+/**
+ * Reads the amount after removing commas and the RM or $ symbols. Throws an error when it is empty
+ * or not a number.
+ */
 private BigDecimal parseAmount(
         String value) {
 
@@ -991,6 +1030,10 @@ private BigDecimal parseAmount(
 // PARSE TRANSACTION TYPE
 // ============================================================
 
+/**
+ * Reads Type (income, credit, deposit, expense, debit, withdrawal). If it is empty, a negative
+ * amount is an expense and a positive amount is income.
+ */
 private TransactionType parseTransactionType(
         String value,
         BigDecimal amount) {
@@ -1037,6 +1080,11 @@ private TransactionType parseTransactionType(
 // PARSE CATEGORY
 // ============================================================
 
+/**
+ * Maps the CSV category text to a TransactionCategory using exact names and common aliases (for
+ * example RESTAURANT becomes FOOD). Empty text becomes OTHER, and the classification agent can
+ * improve categories later.
+ */
 private TransactionCategory parseCategory(
         String value) {
 
@@ -1146,6 +1194,9 @@ private TransactionCategory parseCategory(
 // PARSE PAYMENT METHOD
 // ============================================================
 
+/**
+ * Maps the payment-method text to a PaymentMethod.
+ */
 private PaymentMethod parsePaymentMethod(
         String value) {
 
@@ -1240,6 +1291,10 @@ private PaymentMethod parsePaymentMethod(
 // NORMALIZE ENUM VALUE
 // ============================================================
 
+/**
+ * Upper-cases the text, turns & into AND and replaces dashes, spaces and slashes with underscores,
+ * so it can match an enum name.
+ */
 private String normalizeEnumValue(
         String value) {
 
@@ -1262,6 +1317,9 @@ private String normalizeEnumValue(
 // NORMALIZE CSV HEADER
 // ============================================================
 
+/**
+ * Lower-cases a header and removes spaces and symbols so different spellings match.
+ */
 private String normalizeHeader(
         String header) {
 
@@ -1283,6 +1341,9 @@ private String normalizeHeader(
 // FIND COLUMN
 // ============================================================
 
+/**
+ * Finds the index of the first header that matches one of the allowed names.
+ */
 private Integer findColumn(
         Map<String, Integer> indexes,
         String... names) {
@@ -1311,6 +1372,9 @@ private Integer findColumn(
 // GET CSV VALUE
 // ============================================================
 
+/**
+ * Reads one cell by column index, returning null when the cell is missing or blank.
+ */
 private String getValue(
         List<String> values,
         Integer index) {
@@ -1340,6 +1404,9 @@ private String getValue(
 // CSV LINE PARSER
 // ============================================================
 
+/**
+ * Splits one CSV line into values and handles quoted values that contain commas.
+ */
 private List<String> parseCsvLine(
         String line) {
 
@@ -1421,6 +1488,9 @@ private List<String> parseCsvLine(
 // MAP UPLOAD RESPONSE
 // ============================================================
 
+/**
+ * Converts the UploadHistory entity into the API response.
+ */
 private UploadResponse mapUploadResponse(
         UploadHistory uploadHistory) {
 
@@ -1490,6 +1560,10 @@ private TransactionResponse
 // GET AUTHENTICATED USER
 // ============================================================
 
+/**
+ * Returns the logged-in user from the Spring Security context, or throws if nobody is
+ * authenticated.
+ */
 private User getAuthenticatedUser() {
 
     Authentication authentication =
@@ -1529,6 +1603,10 @@ private User getAuthenticatedUser() {
 // GET FINANCIAL PROFILE
 // ============================================================
 
+/**
+ * Returns the user's financial profile, or throws an error asking them to complete the profile
+ * first.
+ */
 private FinancialProfile getFinancialProfile(
         User user) {
 

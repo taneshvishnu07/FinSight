@@ -10,6 +10,10 @@ import lombok.Setter;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * The user's financial profile: occupation type, goal period, student or employee details, and
+ * monthly budgets. Uploads, transactions and analyses are linked to this profile.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

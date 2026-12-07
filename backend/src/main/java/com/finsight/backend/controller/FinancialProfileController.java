@@ -13,6 +13,10 @@ import org.springframework.http.ResponseEntity;
 
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * CRUD endpoints for the user's financial profile (occupation, income details, goals). One profile
+ * per user.
+ */
 @RestController
 @RequestMapping("/api/financial-profile")
 @RequiredArgsConstructor
@@ -25,6 +29,9 @@ public class FinancialProfileController {
     // CREATE
     // =========================================================
 
+    /**
+     * Creates the profile for the logged-in user.
+     */
     @PostMapping
     public ResponseEntity<FinancialProfileResponse> createProfile(
             @Valid @RequestBody FinancialProfileCreateRequest request) {
@@ -42,6 +49,9 @@ public class FinancialProfileController {
     // GET MY PROFILE
     // =========================================================
 
+    /**
+     * Returns the logged-in user's profile.
+     */
     @GetMapping("/me")
     public ResponseEntity<FinancialProfileResponse> getMyProfile() {
 
@@ -55,6 +65,9 @@ public class FinancialProfileController {
     // UPDATE
     // =========================================================
 
+    /**
+     * Updates the existing profile.
+     */
     @PutMapping
     public ResponseEntity<FinancialProfileResponse> updateProfile(
             @Valid @RequestBody FinancialProfileCreateRequest request) {
@@ -69,6 +82,9 @@ public class FinancialProfileController {
     // DELETE
     // =========================================================
 
+    /**
+     * Deletes the profile.
+     */
     @DeleteMapping
     public ResponseEntity<Void> deleteProfile() {
 

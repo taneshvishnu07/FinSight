@@ -13,6 +13,10 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 
+/**
+ * A financial alert (type, severity, title and message) created for an analysis. isRead tracks
+ * whether the user has seen it.
+ */
 @Entity
 @Table(name = "spending_alerts")
 public class SpendingAlert extends BaseEntity {

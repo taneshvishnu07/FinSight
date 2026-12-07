@@ -7,6 +7,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response of a classification run: status, message and the number of transactions processed and
+ * classified.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

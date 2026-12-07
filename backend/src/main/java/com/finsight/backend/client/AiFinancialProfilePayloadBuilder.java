@@ -11,11 +11,18 @@ import com.finsight.backend.entity.FinancialProfile;
 import com.finsight.backend.entity.MonthlyBudget;
 import com.finsight.backend.entity.StudentDetails;
 
+/**
+ * Builds the financial-profile JSON sent to the AI service (occupation, income, allowance and
+ * similar fields).
+ */
 public final class AiFinancialProfilePayloadBuilder {
 
     private AiFinancialProfilePayloadBuilder() {
     }
 
+    /**
+     * Creates the profile payload map. Missing values are sent as null or empty.
+     */
     public static Map<String, Object> build(FinancialProfile profile) {
         Map<String, Object> payload = new LinkedHashMap<>();
         if (profile == null) {
@@ -59,10 +66,16 @@ public final class AiFinancialProfilePayloadBuilder {
         return payload;
     }
 
+    /**
+     * Returns the number as a double, or null when the value is missing.
+     */
     private static BigDecimal number(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
     }
 
+    /**
+     * Returns trimmed text, or null when the value is blank.
+     */
     private static String text(String value) {
         return value == null ? "" : value;
     }

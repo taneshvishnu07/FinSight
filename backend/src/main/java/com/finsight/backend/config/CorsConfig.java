@@ -8,9 +8,15 @@ import org.springframework.web.cors.CorsConfigurationSource;
 
 import java.util.List;
 
+/**
+ * Cross-origin (CORS) settings so the browser frontend may call the API.
+ */
 @Configuration
 public class CorsConfig {
 
+    /**
+     * Defines the allowed origins, methods and headers.
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 

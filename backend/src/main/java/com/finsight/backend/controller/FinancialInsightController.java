@@ -10,6 +10,10 @@ import com.finsight.backend.service.FinancialInsightService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Serves the financial health overview and priority insights used by the Dashboard and the
+ * Financial Report pages.
+ */
 @RestController
 @RequestMapping("/api/insights")
 @RequiredArgsConstructor
@@ -18,6 +22,10 @@ public class FinancialInsightController {
     private final FinancialInsightService financialInsightService;
 
 
+    /**
+     * Builds the health score, summary, explanations and priority insights from the user's latest
+     * analysis.
+     */
     @GetMapping
     public ResponseEntity<FinancialInsightResponse> generateInsights() {
 

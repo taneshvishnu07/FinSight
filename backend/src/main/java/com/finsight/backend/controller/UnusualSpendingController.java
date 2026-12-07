@@ -8,6 +8,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Endpoint for the Unusual Transactions page.
+ */
 @RestController
 @RequestMapping("/api/anomalies")
 @RequiredArgsConstructor

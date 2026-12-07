@@ -24,6 +24,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Business logic for adding, listing, editing and deleting a user's own transactions. Every
+ * operation checks that the transaction belongs to the logged-in user.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -42,6 +46,9 @@ public class TransactionServiceImpl implements TransactionService {
      * ============================================================
      * CREATE TRANSACTION
      * ============================================================
+     */
+    /**
+     * Validates and saves a manually added transaction.
      */
     @Override
     public TransactionResponse createTransaction(
@@ -188,6 +195,9 @@ public class TransactionServiceImpl implements TransactionService {
      * GET ALL TRANSACTIONS
      * ============================================================
      */
+    /**
+     * Returns the user's transactions, newest first.
+     */
     @Override
     @Transactional(readOnly = true)
     public List<TransactionResponse> getMyTransactions() {
@@ -209,6 +219,9 @@ public class TransactionServiceImpl implements TransactionService {
      * ============================================================
      * GET ONE TRANSACTION
      * ============================================================
+     */
+    /**
+     * Returns one transaction if it belongs to the user.
      */
     @Override
     @Transactional(readOnly = true)
@@ -242,6 +255,9 @@ public class TransactionServiceImpl implements TransactionService {
      * ============================================================
      * UPDATE TRANSACTION
      * ============================================================
+     */
+    /**
+     * Edits a transaction if it belongs to the user.
      */
     @Override
     public TransactionResponse updateTransaction(
@@ -368,6 +384,9 @@ public class TransactionServiceImpl implements TransactionService {
      * DELETE TRANSACTION
      * ============================================================
      */
+    /**
+     * Deletes a transaction if it belongs to the user.
+     */
     @Override
     public void deleteTransaction(
             Long transactionId) {
@@ -401,6 +420,10 @@ public class TransactionServiceImpl implements TransactionService {
      * ============================================================
      * GET AUTHENTICATED USER
      * ============================================================
+     */
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
      */
     private User getAuthenticatedUser() {
 
@@ -442,6 +465,10 @@ public class TransactionServiceImpl implements TransactionService {
      * GET FINANCIAL PROFILE
      * ============================================================
      */
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
+     */
     private FinancialProfile getFinancialProfile(
             User user) {
 
@@ -463,6 +490,9 @@ public class TransactionServiceImpl implements TransactionService {
      * ============================================================
      * ENTITY -> RESPONSE DTO
      * ============================================================
+     */
+    /**
+     * Converts a Transaction entity into the API response.
      */
     private TransactionResponse mapToResponse(
             Transaction transaction) {

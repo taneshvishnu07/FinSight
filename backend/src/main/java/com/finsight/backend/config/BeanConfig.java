@@ -14,6 +14,10 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
+/**
+ * Spring beans used by authentication: the password encoder and the authentication provider and
+ * manager.
+ */
 @Configuration
 public class BeanConfig {
 
@@ -25,12 +29,18 @@ public class BeanConfig {
         this.customUserDetailsService = customUserDetailsService;
     }
 
+    /**
+     * BCrypt encoder used to hash and check passwords.
+     */
     @Bean
     public PasswordEncoder passwordEncoder() {
 
         return new BCryptPasswordEncoder();
     }
 
+    /**
+     * Authenticates users by loading them from the database and checking the BCrypt password.
+     */
     @Bean
     public AuthenticationProvider authenticationProvider() {
 
@@ -43,6 +53,9 @@ public class BeanConfig {
         return provider;
     }
 
+    /**
+     * Exposes Spring's AuthenticationManager so AuthService can run the login check.
+     */
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration)

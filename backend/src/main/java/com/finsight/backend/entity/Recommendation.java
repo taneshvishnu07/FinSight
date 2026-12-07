@@ -18,6 +18,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * A personalised recommendation produced by the recommendation agent, with a type, priority,
+ * expected savings and the category or merchant it relates to.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

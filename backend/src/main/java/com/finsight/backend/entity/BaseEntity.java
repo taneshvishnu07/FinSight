@@ -13,6 +13,9 @@ import jakarta.persistence.MappedSuperclass;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Base class for all entities. Provides the primary key and automatic created/updated timestamps.
+ */
 @Getter
 @Setter
 @MappedSuperclass

@@ -1,3 +1,8 @@
+"""
+Spending behaviour agent. Summarises expenses by category and uses K-Means clustering to
+group them into low, moderate and high value spending.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -9,10 +14,16 @@ from sklearn.preprocessing import StandardScaler
 
 
 class BehaviourAnalyzer:
+    """Calculates expense totals, the category breakdown and spending clusters."""
     def __init__(self) -> None:
+        """Sets a fixed random seed so the clusters are the same on every run."""
         self.random_state = 42
 
     def analyze(self, transactions: list[dict[str, Any]]) -> dict[str, Any]:
+        """
+        Returns the number of transactions, total and average expense, the largest expense,
+        the category breakdown and the clusters.
+        """
         dataframe = pd.DataFrame(transactions)
         if dataframe.empty:
             return self._empty_response()
@@ -69,6 +80,7 @@ class BehaviourAnalyzer:
         }
 
     def _category_breakdown(self, expenses: pd.DataFrame, total: float) -> list[dict[str, Any]]:
+        """Total and percentage of expenses for each category, largest first."""
         grouped = expenses.groupby("category")["amount"].sum().sort_values(ascending=False)
         return [
             {
@@ -80,6 +92,10 @@ class BehaviourAnalyzer:
         ]
 
     def _clusters(self, expenses: pd.DataFrame) -> list[dict[str, Any]]:
+        """
+        Groups expense amounts into up to three clusters and describes each one (count,
+        total, average and share of spending).
+        """
         if len(expenses) < 3:
             return []
 
@@ -87,12 +103,16 @@ class BehaviourAnalyzer:
         cluster_count = min(3, len(values))
         scaler = StandardScaler()
         scaled = scaler.fit_transform(values)
+        # K-Means groups the expense amounts into up to three clusters. The amounts were standardised
+        # first so the distance calculation is fair.
         model = KMeans(n_clusters=cluster_count, random_state=self.random_state, n_init=10)
         labels = model.fit_predict(scaled)
         expenses = expenses.copy()
         expenses["cluster"] = labels
         centers = scaler.inverse_transform(model.cluster_centers_).flatten()
 
+        # Order the clusters by their average amount, so the smallest becomes LOW_VALUE_SPENDING and
+        # the largest HIGH_VALUE_SPENDING.
         ordered = sorted(range(cluster_count), key=lambda index: centers[index])
         names = ["LOW_VALUE_SPENDING", "MODERATE_SPENDING", "HIGH_VALUE_SPENDING"]
         total = float(expenses["amount"].sum())
@@ -118,6 +138,7 @@ class BehaviourAnalyzer:
         return result
 
     def _empty_response(self, transaction_count: int = 0) -> dict[str, Any]:
+        """Builds the result returned when there are no expenses to analyse."""
         return {
             "status": "SUCCESS",
             "message": "No expense transactions were available for behaviour analysis.",

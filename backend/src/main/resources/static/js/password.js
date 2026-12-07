@@ -1,4 +1,7 @@
 /* FinSight File Notes: Handles password changes from the Profile and Settings page. */
+/** Change-password form on the Profile page: checks the new password matches its confirmation, then
+ * calls the backend.
+ */
 document.addEventListener("DOMContentLoaded",()=>{
   const form=qs("#passwordForm"); if(!form)return;
   form.addEventListener("submit",async event=>{

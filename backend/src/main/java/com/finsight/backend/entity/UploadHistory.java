@@ -16,6 +16,10 @@ import java.util.List;
 @Setter
 @NoArgsConstructor
 
+/**
+ * Record of one CSV upload: file name, record counts, status and the transactions it created. All
+ * analysis results hang from an upload.
+ */
 @Entity
 @Table(name = "upload_history")
 public class UploadHistory extends BaseEntity {

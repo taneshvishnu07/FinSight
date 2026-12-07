@@ -1,3 +1,9 @@
+"""
+Subscription agent. Finds recurring monthly subscriptions using rules. Repeating payments
+alone are not enough: the merchant must be a known service, or the category or wording must
+clearly say subscription.
+"""
+
 from __future__ import annotations
 
 from typing import Any
@@ -84,6 +90,11 @@ class SubscriptionDetector:
     }
 
     def detect(self, transactions: list[dict[str, Any]]) -> dict[str, Any]:
+        """
+        Groups expenses by merchant and keeps those with at least three payments,
+        subscription evidence, an average gap of 25 to 35 days and a confidence of at least
+        0.70. Returns each subscription with its monthly and yearly cost.
+        """
         dataframe = pd.DataFrame(transactions)
         if dataframe.empty:
             return self._empty()
@@ -132,6 +143,8 @@ class SubscriptionDetector:
             expenses["description"].str.upper().str.strip()
         ):
             group = group.sort_values("transactionDate")
+            # A subscription needs at least three payments, which is why the upload requires three
+            # months of data.
             if len(group) < self.MIN_OCCURRENCES:
                 continue
 
@@ -192,6 +205,7 @@ class SubscriptionDetector:
                 + (0.10 if explicit_subscription_category else 0.0)
                 + (0.05 if keyword_match else 0.0)
             )
+            # Confidence is capped at 1.0. Subscriptions below MIN_CONFIDENCE (0.70) are dropped.
             confidence = min(1.0, confidence)
 
             if confidence < self.MIN_CONFIDENCE:
@@ -227,9 +241,14 @@ class SubscriptionDetector:
         }
 
     def _contains_subscription_keyword(self, merchant: str) -> bool:
+        """
+        True when the merchant name contains a subscription word such as MEMBERSHIP or
+        PREMIUM.
+        """
         return any(keyword in merchant for keyword in self.SUBSCRIPTION_KEYWORDS)
 
     def _message(self, count: int) -> str:
+        """Writes the summary message for the number of subscriptions found."""
         if count == 0:
             return "No recurring monthly subscriptions were detected."
         return f"Detected {count} recurring monthly subscription{'s' if count != 1 else ''}."
@@ -238,6 +257,10 @@ class SubscriptionDetector:
         self,
         message: str = "No recurring monthly subscriptions were detected.",
     ) -> dict[str, Any]:
+        """
+        Builds the result returned when no subscriptions are found or the data is
+        incomplete.
+        """
         return {
             "status": "SUCCESS",
             "message": message,

@@ -1,4 +1,8 @@
 /* Loads unusual transactions and explains the model's comparison and detection reason. */
+/** Unusual Transactions page. Calls the anomaly detector for the latest upload and lists each unusual
+ * purchase with its amount, how many times larger it is than the average, and the reason it was
+ * flagged.
+ */
 document.addEventListener("DOMContentLoaded",async()=>{try{
   if(isAnalysisRunning()){showAnalysisPendingPage();return;}
   const id=await resolveLatestUploadId();if(!id)throw new Error("Upload a transaction file first.");

@@ -19,6 +19,7 @@
     }
   ];
 
+  /** Draws one step of the guide in a popup, with Back, Next and Done buttons. */
   function render(stepIndex){
     const mount = qs("#userGuideMount");
     if(!mount) return;
@@ -56,6 +57,7 @@
     qs("#guideDone")?.addEventListener("click", close);
   }
 
+  /** Closes the guide popup. */
   function close(){
     qs("#userGuideMount")?.replaceChildren();
   }

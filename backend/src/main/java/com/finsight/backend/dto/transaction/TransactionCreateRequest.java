@@ -15,6 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Request body to add a transaction manually.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

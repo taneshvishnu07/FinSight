@@ -16,6 +16,9 @@ import org.springframework.web.client.RestClient;
 import com.finsight.backend.dto.forecast.ForecastResponse;
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * HTTP client for the AI service expense-forecast endpoint.
+ */
 @Component
 public class AiForecastClient {
 
@@ -27,6 +30,9 @@ public class AiForecastClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Sends the transactions and the number of months to forecast.
+     */
     public ForecastResponse forecast(List<Transaction> transactions, int monthsAhead) {
         Map<String, Object> request = new LinkedHashMap<>();
         request.put("transactions", buildTransactionPayload(transactions));
@@ -47,6 +53,9 @@ public class AiForecastClient {
         return response;
     }
 
+    /**
+     * Converts Transaction entities into the JSON format expected by the AI service.
+     */
     private List<Map<String, Object>> buildTransactionPayload(List<Transaction> transactions) {
         List<Map<String, Object>> payload = new ArrayList<>();
 

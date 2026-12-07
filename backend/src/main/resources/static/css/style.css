@@ -1,4 +1,5 @@
 /* FinSight File Notes: Contains the visual styling and responsive layout rules used by the FinSight web interface. */
+/* How this stylesheet is organised: it grew in several passes, so later blocks override earlier ones. Order: design tokens, landing page, login and register, application shell, user guide, alert popup, then successive refinement passes. Near the end, a palette-enforcement block forces text colours with !important, and the final block (Readability + colour coding) sets the larger text sizes and the red, green and severity colours. To change a colour, add a rule at the END of the file and prefix it with 'body.app-page .app-main' so it outranks the enforcement rule. Brand navy is #0B2545, errors are #B42318 and success is #067647. */
 :root{
   --ink:#171717;--muted:#777;--line:#e7e7e7;--soft:#f7f7f7;--purple:#2b7db5;
   --purple-dark:#236b9f;--white:#d9e8f5;--danger:#b42318;--warning:#b54708;--success:#027a48;

@@ -7,6 +7,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+/**
+ * Response for a CSV upload: file name, record counts and status.
+ */
 @Getter
 @Setter
 @NoArgsConstructor

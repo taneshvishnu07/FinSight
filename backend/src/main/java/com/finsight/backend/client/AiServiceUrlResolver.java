@@ -19,6 +19,11 @@ public final class AiServiceUrlResolver {
     private AiServiceUrlResolver() {
     }
 
+    /**
+     * Cleans the AI service URL. A blank value becomes http://127.0.0.1:8000, trailing slashes are
+     * removed, and any local address (localhost, 127.0.0.1, 0.0.0.0, ::1) is rewritten to plain
+     * http://127.0.0.1:<port>.
+     */
     @NonNull
     public static String resolve(String configuredUrl) {
         String url = configuredUrl == null ? "" : configuredUrl.trim();
@@ -47,6 +52,9 @@ public final class AiServiceUrlResolver {
         return url;
     }
 
+    /**
+     * True when the host name points to the local machine.
+     */
     private static boolean isLoopback(String host) {
         String normalized = host.toLowerCase(Locale.ROOT);
         return normalized.equals("localhost")

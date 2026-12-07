@@ -22,6 +22,9 @@ import com.finsight.backend.service.ForecastService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Forecasts future monthly expenses by calling the AI forecasting agent.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -33,6 +36,10 @@ public class ForecastServiceImpl implements ForecastService {
     private final UploadHistoryRepository uploadHistoryRepository;
     private final AiForecastClient aiForecastClient;
 
+    /**
+     * Sends the upload's transactions to the AI service and returns the predicted expense for each
+     * coming month.
+     */
     @Override
     public ForecastResponse forecast(Long uploadHistoryId, int monthsAhead) {
         Objects.requireNonNull(uploadHistoryId, "Upload history ID must not be null.");
@@ -55,6 +62,10 @@ public class ForecastServiceImpl implements ForecastService {
         return aiForecastClient.forecast(transactions, Math.max(monthsAhead, 1));
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication == null || !authentication.isAuthenticated()) {

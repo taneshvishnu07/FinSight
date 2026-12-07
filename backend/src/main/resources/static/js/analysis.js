@@ -1,4 +1,8 @@
 /* FinSight File Notes: Controls the analysis page, starts an analysis job, monitors its status, and opens completed results. */
+/** Analysis page. Starts the full pipeline for the chosen upload (API.runAnalysis), animates the
+ * progress bar and agent cards while the backend works, stores the result for the other pages, and
+ * enables the View Analysis button when it finishes.
+ */
 document.addEventListener("DOMContentLoaded", async () => {
   const params=new URLSearchParams(location.search);
   const uploadId=Number(params.get("uploadHistoryId")||latestUploadIdFromStorage());
@@ -9,6 +13,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   let completed=false;
   function paint(n){const pct=Math.min(100,Math.round(n/steps.length*100));bar.style.width=pct+"%";percent.textContent=pct+"%";status.textContent=pct>=100?"Analysis completed":"Processing agents...";steps.forEach((card,i)=>{const pill=card.querySelector(".status-pill");pill.className="status-pill "+(i<n?"completed":i===n?"processing":"processing");pill.textContent=i<n?"COMPLETED":i===n?"PROCESSING":"QUEUED";});}
   paint(0);
+  /** The backend returns only when the whole pipeline is finished, so this timer advances the progress
+   * bar step by step while waiting. It never reaches 100% until the real result arrives.
+   */
   const animation=setInterval(()=>{if(!completed){const done=steps.filter(c=>c.querySelector(".status-pill")?.textContent==="COMPLETED").length;paint(Math.min(done+1,steps.length-1));}},650);
   try{
     status.textContent="Running all FinSight agents...";

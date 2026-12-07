@@ -1,3 +1,4 @@
+/* NOTE: this file is not linked from any HTML page at the moment. The pages load css/style.css and css/responsive.css only. Link it from the page head if you want to use these rules. */
 /* FinSight final visual consistency pass (2026-10-30)
    One typography system, identical navy for sidebar and page banners,
    white content surfaces, and a clear financial-alert popup. */

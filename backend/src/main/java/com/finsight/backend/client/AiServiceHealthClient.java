@@ -6,6 +6,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+/**
+ * Checks that the Python AI service is running before an analysis starts, so the user gets a clear
+ * error instead of a timeout.
+ */
 @Component
 public class AiServiceHealthClient {
 
@@ -22,6 +26,9 @@ public class AiServiceHealthClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, this.baseUrl);
     }
 
+    /**
+     * Calls GET /health on the AI service and throws a helpful error if it cannot be reached.
+     */
     public void requireAvailable() {
         try {
             ResponseEntity<String> response = restClient.get()

@@ -16,6 +16,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
+/**
+ * Creates and validates JWT tokens. The signing secret comes from the jwt.secret setting (Base64)
+ * and the lifetime from jwt.expiration.
+ */
 @Service
 public class JwtService {
 
@@ -30,6 +34,9 @@ public class JwtService {
      * ============================================================
      * GENERATE JWT
      * ============================================================
+     */
+    /**
+     * Creates a signed token whose subject is the user's email.
      */
     public String generateToken(String email) {
 
@@ -68,6 +75,9 @@ public class JwtService {
      * EXTRACT EMAIL
      * ============================================================
      */
+    /**
+     * Reads the email (subject) from a token.
+     */
     public String extractEmail(
             String token) {
 
@@ -88,6 +98,9 @@ public class JwtService {
      * EXTRACT CLAIM
      * ============================================================
      */
+    /**
+     * Reads any single claim from a token.
+     */
     public <T> T extractClaim(
             String token,
             Function<Claims, T> claimsResolver) {
@@ -107,6 +120,9 @@ public class JwtService {
      * ============================================================
      * VALIDATE TOKEN
      * ============================================================
+     */
+    /**
+     * True when the token belongs to the email and has not expired.
      */
     public boolean isTokenValid(
             String token,
@@ -133,6 +149,9 @@ public class JwtService {
      * CHECK EXPIRATION
      * ============================================================
      */
+    /**
+     * True when the token's expiry time has passed.
+     */
     private boolean isTokenExpired(
             String token) {
 
@@ -145,6 +164,9 @@ public class JwtService {
      * ============================================================
      * EXTRACT EXPIRATION
      * ============================================================
+     */
+    /**
+     * Reads the expiry time from a token.
      */
     private Date extractExpiration(
             String token) {
@@ -165,6 +187,9 @@ public class JwtService {
      * ============================================================
      * EXTRACT ALL CLAIMS
      * ============================================================
+     */
+    /**
+     * Parses the token and verifies its signature.
      */
     private Claims extractAllClaims(
             String token) {
@@ -187,6 +212,9 @@ public class JwtService {
      * ============================================================
      * GET SIGNING KEY
      * ============================================================
+     */
+    /**
+     * Builds the HMAC signing key from the Base64 secret.
      */
     private SecretKey getSigningKey() {
 

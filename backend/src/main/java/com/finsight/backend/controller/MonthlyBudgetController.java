@@ -22,6 +22,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Endpoints for the per-month budgets (January to December) saved in the profile page. Budgets are
+ * stored per year and month and belong to the user's financial profile.
+ */
 @RestController
 @RequestMapping("/api/monthly-budgets")
 @RequiredArgsConstructor
@@ -55,6 +59,9 @@ public class MonthlyBudgetController {
         return profiles.findByUser(user).orElse(null);
     }
 
+    /**
+     * Returns the profile or throws an error asking the user to complete their profile first.
+     */
     private FinancialProfile requireProfile() {
         FinancialProfile profile = findProfile();
         if (profile == null) {
@@ -66,6 +73,9 @@ public class MonthlyBudgetController {
         return profile;
     }
 
+    /**
+     * Lists all monthly budgets of the logged-in user.
+     */
     @GetMapping
     @Transactional(readOnly = true)
     public List<MonthlyBudgetResponse> all() {
@@ -81,12 +91,18 @@ public class MonthlyBudgetController {
                 .toList();
     }
 
+    /**
+     * Creates or updates one monthly budget.
+     */
     @PutMapping
     public MonthlyBudgetResponse save(@Valid @RequestBody MonthlyBudgetRequest request) {
         MonthlyBudget budget = saveOne(requireProfile(), request);
         return toResponse(budget);
     }
 
+    /**
+     * Creates or updates several monthly budgets in one request (used by the profile page).
+     */
     @PutMapping("/bulk")
     public List<MonthlyBudgetResponse> saveBulk(
             @RequestBody @Valid List<@Valid MonthlyBudgetRequest> requests) {
@@ -105,6 +121,9 @@ public class MonthlyBudgetController {
                 .toList();
     }
 
+    /**
+     * Deletes a monthly budget after checking that it belongs to the logged-in user.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         FinancialProfile financialProfile = requireProfile();
@@ -128,6 +147,9 @@ public class MonthlyBudgetController {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * Inserts or updates the budget for one year and month, validating the amount.
+     */
     private MonthlyBudget saveOne(
             FinancialProfile financialProfile,
             MonthlyBudgetRequest request) {
@@ -162,6 +184,9 @@ public class MonthlyBudgetController {
         return repo.save(budget);
     }
 
+    /**
+     * Converts a MonthlyBudget entity into the API response object.
+     */
     private MonthlyBudgetResponse toResponse(MonthlyBudget budget) {
         return new MonthlyBudgetResponse(
                 budget.getId(),

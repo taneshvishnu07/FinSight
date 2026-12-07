@@ -21,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * CRUD endpoints for individual transactions of the logged-in user (base path /api/transactions).
+ */
 @RestController
 @RequestMapping("/api/transactions")
 @RequiredArgsConstructor
@@ -29,6 +32,9 @@ public class TransactionController {
     private final TransactionService transactionService;
 
 
+    /**
+     * Adds one transaction manually.
+     */
     // ============================================================
     // CREATE TRANSACTION
     // POST /api/transactions
@@ -44,6 +50,9 @@ public class TransactionController {
     }
 
 
+    /**
+     * Lists all of the user's transactions.
+     */
     // ============================================================
     // GET ALL TRANSACTIONS
     // GET /api/transactions
@@ -58,6 +67,9 @@ public class TransactionController {
     }
 
 
+    /**
+     * Returns one transaction.
+     */
     // ============================================================
     // GET ONE TRANSACTION
     // GET /api/transactions/{id}
@@ -73,6 +85,9 @@ public class TransactionController {
     }
 
 
+    /**
+     * Edits one transaction.
+     */
     // ============================================================
     // UPDATE TRANSACTION
     // PUT /api/transactions/{id}

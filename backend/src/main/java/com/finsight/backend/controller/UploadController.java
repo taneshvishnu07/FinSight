@@ -19,6 +19,9 @@ import com.finsight.backend.service.UploadService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Endpoints for CSV uploads and the upload history.
+ */
 @RestController
 @RequestMapping("/api/uploads")
 @RequiredArgsConstructor
@@ -36,6 +39,10 @@ public class UploadController {
             value = "/transactions",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE
     )
+    /**
+     * Receives the CSV file, validates it (needs 3 months of data), stores the transactions and
+     * returns the upload record.
+     */
     public ResponseEntity<UploadResponse> uploadTransactions(
             @RequestPart("file") MultipartFile file) {
 
@@ -53,6 +60,9 @@ public class UploadController {
     // GET /api/uploads
     // ============================================================
 
+    /**
+     * Lists the user's uploads, newest first.
+     */
     @GetMapping
     public ResponseEntity<List<UploadResponse>> getMyUploads() {
 
@@ -67,6 +77,9 @@ public class UploadController {
     // GET /api/uploads/{id}
     // ============================================================
 
+    /**
+     * Returns one upload record.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<UploadResponse> getUploadById(
             @PathVariable Long id) {

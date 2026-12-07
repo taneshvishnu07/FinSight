@@ -1,22 +1,26 @@
 spring:
 
   datasource:
+    # Production database settings come from environment variables.
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
 
   jpa:
     hibernate:
+      # Hibernate only checks that the tables match the entities and never changes them.
       ddl-auto: validate
 
     show-sql: false
 
 
 server:
+  # Hosting platforms set PORT. It falls back to 8080.
   port: ${PORT:8080}
 
 
 jwt:
+  # Required: a long random Base64 secret. Generate one with: openssl rand -base64 32
   secret: ${JWT_SECRET}
   expiration: ${JWT_EXPIRATION:86400000}
 

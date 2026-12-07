@@ -5,6 +5,9 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * Request body for login (email and password).
+ */
 @Getter
 @Setter
 public class LoginRequest {

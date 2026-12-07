@@ -1,14 +1,23 @@
 /* FinSight File Notes: Provides the shared frontend API helper used to call the Spring Boot backend and attach the user token. */
+/** API settings. baseUrl is /api on the same server (override with window.FINSIGHT_API_BASE_URL). The
+ * JWT and the user are kept in localStorage under these keys.
+ */
 const FINSIGHT_API = {
   baseUrl: window.FINSIGHT_API_BASE_URL || "/api",
   tokenKey: "finsight_token",
   userKey: "finsight_user"
 };
 
+/** Token helpers. The JWT returned at login is stored in the browser and sent with every request. */
 function getToken() { return localStorage.getItem(FINSIGHT_API.tokenKey); }
 function setToken(token) { localStorage.setItem(FINSIGHT_API.tokenKey, token); }
 function clearToken() { localStorage.removeItem(FINSIGHT_API.tokenKey); }
 
+/** Single place that calls the backend. It adds the Authorization: Bearer token, sends JSON (or
+ * FormData for file uploads), turns network failures into a readable message, redirects to login.html
+ * when the session has expired (401), and throws an Error with the server's message for any other
+ * failure.
+ */
 async function apiRequest(path, options = {}) {
   const headers = new Headers(options.headers || {});
   const token = getToken();
@@ -36,6 +45,9 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
+/** One function per backend endpoint, so pages never write URLs themselves. Example:
+ * API.getAlerts(uploadId) calls GET /api/alerts/{uploadId}.
+ */
 const API = {
   login: body => apiRequest("/auth/login", { method: "POST", body: JSON.stringify(body) }),
   changePassword: body => apiRequest("/auth/password", { method: "PATCH", body: JSON.stringify(body) }),

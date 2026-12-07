@@ -1,6 +1,9 @@
 /* FinSight File Notes: Loads and renders the detailed financial report, charts, forecasts, insights, recommendations, and alerts. */
 // FinSight chart defaults: match the application's typography and white content surfaces.
 if (window.Chart) { Chart.defaults.font.family = "Segoe UI, Arial, sans-serif"; Chart.defaults.color = "#0B2545"; }
+/** Loads and draws the Financial Health & Reports page: health overview, priority insights, trend and
+ * category charts, the 3-month expense forecast and the Key Insights.
+ */
 async function loadReport(){
   try{
     if (isAnalysisRunning()) { showAnalysisPendingPage(); return; }

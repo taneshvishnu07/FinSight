@@ -9,11 +9,18 @@ import java.util.Map;
 
 import com.finsight.backend.entity.Transaction;
 
+/**
+ * Converts Transaction entities into the JSON payload used by every AI service call.
+ */
 public final class AiTransactionPayloadBuilder {
 
     private AiTransactionPayloadBuilder() {
     }
 
+    /**
+     * Builds the list of transaction maps (date, description, amount, type, category, payment
+     * method).
+     */
     public static List<Map<String, Object>> build(List<Transaction> transactions) {
         List<Map<String, Object>> payload = new ArrayList<>();
         if (transactions == null) {

@@ -16,6 +16,10 @@ import com.finsight.backend.dto.subscription.SubscriptionDetectionResponse;
 import com.finsight.backend.entity.Transaction;
 import com.finsight.backend.entity.FinancialProfile;
 
+/**
+ * HTTP client for the Python AI service alert endpoint. Sends transactions, the profile and
+ * subscriptions, and returns the generated alerts.
+ */
 @Component
 public class AiAlertClient {
 
@@ -27,6 +31,9 @@ public class AiAlertClient {
         this.restClient = AiRestClientFactory.create(restClientBuilder, aiServiceUrl);
     }
 
+    /**
+     * Calls the AI service to generate alerts and returns the raw response.
+     */
     public AlertResponse generate(
             List<Transaction> transactions,
             FinancialProfile financialProfile,

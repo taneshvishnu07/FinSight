@@ -22,6 +22,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import org.springframework.stereotype.Service;
 
+/**
+ * Handles registration, login and password changes. Passwords are stored as BCrypt hashes, and
+ * login returns a JWT created by JwtService.
+ */
 @Service
 @RequiredArgsConstructor
 public class AuthServiceImpl implements AuthService {
@@ -36,6 +40,9 @@ public class AuthServiceImpl implements AuthService {
 
     private final JwtService jwtService;
 
+    /**
+     * Creates the user after checking that the email is not already used.
+     */
     @Override
     public void register(RegisterRequest request) {
 
@@ -66,6 +73,10 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
     }
 
+    /**
+     * Authenticates with Spring Security and returns a JWT with the user's details and whether the
+     * profile is complete.
+     */
     @Override
     public LoginResponse login(
             LoginRequest request) {
@@ -101,6 +112,9 @@ public class AuthServiceImpl implements AuthService {
                 profileCompleted
         );
     }
+    /**
+     * Verifies the current password, then saves the new one as a BCrypt hash.
+     */
     @Override
     public void changePassword(ChangePasswordRequest request) {
         if (request == null) {
@@ -121,6 +135,10 @@ public class AuthServiceImpl implements AuthService {
         userRepository.save(user);
     }
 
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
         String email = org.springframework.security.core.context.SecurityContextHolder
                 .getContext().getAuthentication().getName();

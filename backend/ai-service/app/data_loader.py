@@ -1,3 +1,8 @@
+"""
+Loads the transaction dataset used to train the classifier. It accepts CSV or Excel files,
+tries several text encodings and validates the required columns.
+"""
+
 from io import BytesIO
 from pathlib import Path
 from typing import BinaryIO
@@ -36,6 +41,7 @@ class FinancialDataLoader:
 
     def __init__(self) -> None:
 
+        """Sets the folder where the dataset files are stored."""
         self.base_path = (
             Path(__file__)
             .resolve()

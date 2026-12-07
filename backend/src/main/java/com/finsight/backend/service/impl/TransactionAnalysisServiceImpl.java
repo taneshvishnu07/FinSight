@@ -33,6 +33,11 @@ import com.finsight.backend.service.TransactionAnalysisService;
 
 import lombok.RequiredArgsConstructor;
 
+/**
+ * Calculates the totals and behaviour summary of an upload (income, expenses, savings, category
+ * spending, largest expense, date range) and saves them as a FinancialAnalysis linked to an
+ * AnalysisJob.
+ */
 @Service
 @RequiredArgsConstructor
 @Transactional
@@ -56,6 +61,10 @@ public class TransactionAnalysisServiceImpl
      * ============================================================
      * RUN TRANSACTION ANALYSIS
      * ============================================================
+     */
+    /**
+     * Creates the analysis job and analysis record, calculates the totals and spending patterns,
+     * and saves the result.
      */
     @Override
     public TransactionAnalysisResponse analyseUpload(
@@ -613,6 +622,9 @@ public class TransactionAnalysisServiceImpl
      * GET ANALYSIS BY ID
      * ============================================================
      */
+    /**
+     * Rebuilds a saved analysis response by id, if it belongs to the user.
+     */
     @Override
     @Transactional(readOnly = true)
     public TransactionAnalysisResponse getAnalysisById(
@@ -718,6 +730,9 @@ public class TransactionAnalysisServiceImpl
      * GET LATEST ANALYSIS
      * ============================================================
      */
+    /**
+     * Returns the user's newest completed analysis. The Dashboard and Report pages use it.
+     */
     @Override
     @Transactional(readOnly = true)
     public TransactionAnalysisResponse getLatestAnalysis() {
@@ -789,6 +804,9 @@ public class TransactionAnalysisServiceImpl
      * COUNT SUBSCRIPTION TRANSACTIONS
      * ============================================================
      */
+    /**
+     * Counts the expense transactions whose category is SUBSCRIPTION.
+     */
     private int countSubscriptionTransactions(
             List<Transaction> transactions) {
 
@@ -828,6 +846,10 @@ public class TransactionAnalysisServiceImpl
      * ============================================================
      * COUNT BASIC UNUSUAL TRANSACTIONS
      * ============================================================
+     */
+    /**
+     * Counts expenses larger than 2.5 times the average expense. Essential payments are not
+     * counted.
      */
     private int countUnusualTransactions(
             List<Transaction> transactions,
@@ -900,6 +922,10 @@ public class TransactionAnalysisServiceImpl
     }
 
 
+    /**
+     * True for essential categories (housing, utilities, groceries, transport, healthcare,
+     * education, financial). They are excluded from unusual spending.
+     */
     private boolean isEssentialExpense(Transaction transaction) {
         if (transaction == null || transaction.getType() != TransactionType.EXPENSE) {
             return false;
@@ -917,6 +943,9 @@ public class TransactionAnalysisServiceImpl
      * ============================================================
      * GENERATE SUMMARY
      * ============================================================
+     */
+    /**
+     * Writes the plain-language summary of the analysis.
      */
     private String generateSummary(
             BigDecimal totalIncome,
@@ -1080,6 +1109,9 @@ public class TransactionAnalysisServiceImpl
      * FORMAT AMOUNT
      * ============================================================
      */
+    /**
+     * Formats a money amount as text with two decimals.
+     */
     private String formatAmount(
             BigDecimal amount) {
 
@@ -1101,6 +1133,9 @@ public class TransactionAnalysisServiceImpl
      * ============================================================
      * REBUILD RESPONSE
      * ============================================================
+     */
+    /**
+     * Rebuilds the response of an earlier analysis from the saved record and its transactions.
      */
     private TransactionAnalysisResponse rebuildResponse(
             FinancialAnalysis analysis,
@@ -1284,6 +1319,9 @@ public class TransactionAnalysisServiceImpl
      * BUILD RESPONSE
      * ============================================================
      */
+    /**
+     * Builds the response object from the freshly calculated figures.
+     */
     private TransactionAnalysisResponse buildResponse(
             FinancialAnalysis analysis,
             AnalysisJob analysisJob,
@@ -1424,6 +1462,10 @@ public class TransactionAnalysisServiceImpl
      * GET AUTHENTICATED USER
      * ============================================================
      */
+    /**
+     * Returns the logged-in user from the Spring Security context, or throws if nobody is
+     * authenticated.
+     */
     private User getAuthenticatedUser() {
 
         Authentication authentication =
@@ -1463,6 +1505,10 @@ public class TransactionAnalysisServiceImpl
      * ============================================================
      * GET FINANCIAL PROFILE
      * ============================================================
+     */
+    /**
+     * Returns the user's financial profile, or throws an error asking them to complete the profile
+     * first.
      */
     private FinancialProfile getFinancialProfile(
             User user) {

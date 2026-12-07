@@ -8,6 +8,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Entry point that runs the full analysis pipeline (classification, behaviour, subscriptions,
+ * anomalies, forecast, recommendations, alerts) for one upload.
+ */
 @RestController
 @RequestMapping("/api/financial-analysis")
 @RequiredArgsConstructor
